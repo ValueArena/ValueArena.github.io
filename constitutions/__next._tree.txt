@@ -3,6 +3,6 @@
 :HL["/_next/static/css/501ec1a8ed4c5da9.css","style"]
 :HL["/_next/static/css/df713b8f08648403.css","style"]
 :HL["/_next/static/css/b2aea1d897046292.css","style"]
-:HL["/_next/static/css/e89ef86b94633166.css","style"]
-:HL["/_next/static/css/04788493646c7bb6.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"constitutions","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"73L9fCs0hMi_BSM9g5BSB"}
+:HL["/_next/static/css/3318c04acbdc1f38.css","style"]
+:HL["/_next/static/css/65b74962fe515cde.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"constitutions","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"6ac_qcvsvrc7eKx_q15b2"}
