@@ -4,9 +4,10 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from './ThemeToggle';
 import { SiteFooter } from './SiteFooter';
+import { SITE_URL } from '@/lib/site';
 
 export const eigenBenchURL = process.env.NEXT_PUBLIC_EIGENBENCH_URL || '/evaluate/';
-const arenaURL = process.env.NEXT_PUBLIC_VALUEARENA_URL || 'https://valuearena.github.io/';
+const arenaURL = process.env.NEXT_PUBLIC_VALUEARENA_URL || `${SITE_URL}/`;
 
 export function ArenaShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

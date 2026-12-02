@@ -15,6 +15,7 @@ import './panel.css';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { ArenaShell } from '@/components/ArenaShell';
+import { SITE_URL } from '@/lib/site';
 
 const spaceGrotesk = localFont({
   src: '../../public/old/_next/static/media/0c89a48fa5027cee-s.p.0rd3rjvnnhw7n.woff2',
@@ -31,7 +32,7 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://valuearena.github.io'),
+  metadataBase: new URL(SITE_URL),
   ...pageMetadata('ValueArena — LAISR Lab, Cornell University', 'ValueArena, from LAISR Lab at Cornell University. EigenBench is a black-box framework for quantifying value alignment in language models without ground-truth labels, aggregating peer judgments with EigenTrust.'),
   icons: {
     icon: [

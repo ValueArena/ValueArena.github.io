@@ -1,5 +1,6 @@
 import { pageMetadata } from '@/lib/metadata';
 import { papers } from '@/lib/papers';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata = pageMetadata('LAISR Lab, Cornell University — Long-term AI Safety Research', 'LAISR Lab at Cornell University is a long-term AI safety research lab. We measure the values language models hold and verify them through constitution recovery.', '/lab/');
 
@@ -10,8 +11,8 @@ const JSON_LD = {
   name: 'LAISR Lab',
   alternateName: ['LAISR', 'Long-term AI Safety Research Lab'],
   description: 'A long-term AI safety research lab at Cornell University studying the values language models hold, how to measure them, and how to verify them through constitution recovery.',
-  url: 'https://valuearena.github.io/lab/',
-  logo: 'https://valuearena.github.io/laisr-icon.png',
+  url: `${SITE_URL}/lab/`,
+  logo: `${SITE_URL}/laisr-icon.png`,
   parentOrganization: { '@type': 'CollegeOrUniversity', name: 'Cornell University', url: 'https://www.cornell.edu' },
   knowsAbout: ['AI safety', 'AI alignment', 'value alignment', 'constitution recovery', 'language model evaluation', 'character training'],
 };

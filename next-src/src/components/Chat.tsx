@@ -6,6 +6,7 @@ import { CONSTITUTIONS, getModelLogo } from '@/lib/config';
 import { isStreamingDelta, renderMarkdown } from '@/lib/chat-render';
 import { ModelLogo } from './ModelLogo';
 import { Penguin } from './Penguin';
+import { SITE_URL } from '@/lib/site';
 
 const OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
 
@@ -760,7 +761,7 @@ async function fetchStream(
       'Content-Type': 'application/json',
       // Matches the legacy site; OpenRouter ignores it on CORS-preflight
       // failure but treats it as the source domain when present.
-      'HTTP-Referer': 'https://valuearena.github.io',
+      'HTTP-Referer': SITE_URL,
     },
     body: JSON.stringify({
       model,

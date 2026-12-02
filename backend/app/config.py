@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     supabase_publishable_key: str = ''
     supabase_secret_key: str = ''
     storage_bucket: str = 'evaluation-results'
-    allowed_origins: str = 'https://valuearena.github.io'
+    allowed_origins: str = 'https://valuearena.github.io,https://valuearena.characterinstitute.ai'
     worker_secret: str = ''
     api_public_url: str = ''
     runpod_api_key: str = ''
