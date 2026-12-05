@@ -383,25 +383,16 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
     acknowledge: reviewer.acknowledge,
   });
 
-  const download = () => {
-    const blob = new Blob([JSON.stringify(payload(), null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `review-${c.id}-${c.version}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!ready) { setState('error'); setMessage('Please answer all five questions at the top of the form (use “Can’t judge” if you need to).'); return; }
     if (honeypot) { setState('sent'); return; }
     const client = reviewsDatabase();
-    if (!client) { setState('error'); setMessage('Online submission is not available here. Download your review and email it to the team instead.'); return; }
+    if (!client) { setState('error'); setMessage('Online submission is not available right now. Please try again later.'); return; }
     setState('sending'); setMessage('');
     const table = client.from('constitution_reviews') as unknown as { insert: (row: object) => PromiseLike<{ error: unknown }> };
     const { error } = await table.insert(payload());
-    if (error) { setState('error'); setMessage('Your review could not be sent. Download it so nothing is lost, then try again or email it to the team.'); return; }
+    if (error) { setState('error'); setMessage('Your review could not be sent. Please try again in a moment; your answers are still here.'); return; }
     setState('sent'); onDone();
   };
 
@@ -443,7 +434,6 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
         <div className="rf-side-actions">
           {message && <p className={`rf-message${state === 'error' ? ' is-error' : ''}`} role="alert">{message}</p>}
           <button type="submit" className="cx-button is-primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Submit review'}</button>
-          <button type="button" className="cx-button rf-download" onClick={download}><span aria-hidden="true">↓</span><span className="rf-download-long">Download as a file</span><span className="rf-download-short">Download</span></button>
         </div>
       </aside>
 

@@ -458,19 +458,10 @@
 }
 .rf-field > .rf-seg { justify-self:start; }
 .rf-side-actions .cx-button { white-space:nowrap; }
-@media (max-width:900px) { .rf-side-actions { grid-template-columns:auto 1fr; } .rf-side-actions .rf-link { justify-self:end; } }
 /* Overview: lead sentence, then one point per sentence */
 .rf-overview .rf-lead { margin:0 0 14px; font-size:19px; line-height:1.55; color:var(--text); max-width:720px; letter-spacing:-.005em; }
 .rf-points { list-style:none; margin:0; padding:0; display:grid; gap:10px; max-width:720px; }
 .rf-points li { position:relative; padding-left:20px; font-size:15.5px; line-height:1.6; color:var(--text-secondary); }
 .rf-points li::before { content:''; position:absolute; left:2px; top:.72em; width:8px; height:2px; border-radius:2px; background:color-mix(in srgb,var(--text) 35%,transparent); }
-/* Download: a real secondary button */
-.rf-download { justify-content:center; width:100%; cursor:pointer; background:none; font-size:14px; }
-.rf-download-short { display:none; }
-@media (max-width:900px) {
-  .rf-side-actions { grid-template-columns:1fr auto; }
-  .rf-download { width:auto; }
-  .rf-download-long { display:none; }
-  .rf-download-short { display:inline; }
-}
+@media (max-width:900px) { .rf-side-actions { grid-template-columns:1fr; } }
 @media (max-width:600px) { .rf-overview .rf-lead { font-size:17px; } .rf-points li { font-size:15px; } }
