@@ -3,3 +3,7 @@ methodology.html
 css/methodology.css
 js/methodology.js
 img/methodology/
+
+# Raw image generations (only the processed WebPs in public/ ship)
+next-src/output/
+__pycache__/
