@@ -1,9 +1,9 @@
 :HL["/_next/static/media/36966cca54120369-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/558ca1a6aa3cb55e-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/_next/static/css/204059b3d2881e0a.css","style"]
-:HL["/_next/static/css/df713b8f08648403.css","style"]
+:HL["/_next/static/css/f6290e360c27b8c3.css","style"]
+:HL["/_next/static/css/97855326313f1bef.css","style"]
 :HL["/_next/static/css/b2aea1d897046292.css","style"]
 :HL["/_next/static/css/05d25c534d97a9fe.css","style"]
-:HL["/_next/static/css/f7e22d739dece592.css","style"]
+:HL["/_next/static/css/7a249fbc58433a1d.css","style"]
 :HL["/assets/art/character-side-effects.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"research","param":null,"prefetchHints":0,"slots":{"children":{"name":"character-training","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"2A_e9cWXrlkwYO0sEmQHY"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"research","param":null,"prefetchHints":0,"slots":{"children":{"name":"character-training","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"Jjrfzj3elviRBAuaWGu-d"}
