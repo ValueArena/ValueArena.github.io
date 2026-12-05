@@ -75,6 +75,8 @@ Nothing should shout. These are ceilings, not targets.
   forest green, dusty terracotta, pale ochre, charcoal and cream highlights. It
   has dark outlines, two or three shades per surface, and no text, people,
   glow or gradients.
+- Keep each piece simple: one idea, at most two or three objects. No sparkles,
+  stars, confetti or scattered bits; busy scenes read as AI slop.
 - **No more computers or terminals.** The site already has too many. New art
   uses objects that belong to the subject.
 - Generate with `next-src/scripts/generate-value-symbols.py`, using the house
