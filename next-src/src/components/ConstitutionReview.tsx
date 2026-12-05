@@ -64,7 +64,7 @@ export function ConstitutionReview() {
     const url = id ? `?c=${encodeURIComponent(id)}` : location.pathname;
     history.pushState(null, '', url);
     setSelected(id);
-    requestAnimationFrame(() => document.getElementById(id ? 'review-form' : 'choose')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => document.getElementById(id ? 'write' : 'choose')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const markDone = (id: string) => setDone(prev => { const next = [...new Set([...prev, id])]; store.set(DONE_KEY, next); return next; });
 
@@ -72,61 +72,157 @@ export function ConstitutionReview() {
   const current = data?.constitutions.find(c => c.id === selected);
   const shown = (data?.constitutions || []).filter(c => !filter || (c.tradition_class || 'other') === filter);
 
-  return <div className="contribute-guide">
-    <nav className="contribute-nav" aria-label="Guide sections">
-      <a href="#check">What to check</a>
-      <a href="#steps">How to review</a>
-      <a href="#choose">Choose a constitution</a>
-      {current && <a href="#review-form">Your review</a>}
-    </nav>
-    <div className="contribute-body">
-      <dl className="contribute-facts">
-        <div><dt>{data?.constitutions.length ?? '24'}</dt><dd>constitutions open</dd></div>
-        <div><dt>15 min</dt><dd>each</dd></div>
-        <div><dt>3</dt><dd>per reviewer</dd></div>
-      </dl>
+  const total = data?.constitutions.length ?? 24;
+  const SUGGEST = 'https://github.com/Constitutional-Evals/constitutions/issues/new';
 
-      <section className="contribute-section" id="check" aria-labelledby="check-heading">
-        <h2 id="check-heading">What to check</h2>
-        <Checklist />
-      </section>
-
-      <section className="contribute-section" id="steps" aria-labelledby="steps-heading">
-        <h2 id="steps-heading">How to review</h2>
-        <Steps />
-      </section>
-
-      <section className="contribute-section" id="choose" aria-labelledby="choose-heading">
-        <div className="contribute-choose-head">
-          <h2 id="choose-heading">Choose a constitution</h2>
-          {done.length > 0 && <p>{done.length} reviewed{done.length >= 3 ? ', thank you' : ''}</p>}
+  return <>
+    <header className="cx-hero">
+      <div className="cx-hero-main">
+        <h1>Review a constitution</h1>
+        <p className="cx-lead">Read how a tradition was written down for AI judges, and tell us what it gets wrong.</p>
+        <p className="cx-callout"><strong>Who we are asking.</strong> People who study, teach or live by one of these traditions, and people who work on AI character or AI ethics. Your review goes straight to the constitution authors before the set is frozen.</p>
+        <div className="cx-actions">
+          <a className="cx-button is-primary" href="#choose">Start a review <span aria-hidden="true">→</span></a>
+          <a className="cx-button" href="#check">See what to check <span aria-hidden="true">↓</span></a>
         </div>
-        {error ? <p className="results-status" role="alert">{error}</p> : !data ? <p className="results-status" role="status">Loading constitutions…</p> : <>
-          <div className="contribute-filters" role="group" aria-label="Filter by kind of tradition">
-            <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>All</button>
-            {classes.map(k => <button type="button" key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{CLASS_LABEL[k] || k}</button>)}
-          </div>
-          <ul className="contribute-grid">
-            {shown.map(c => <li key={c.id}>
-              <button type="button" className="contribute-card" data-class={c.tradition_class || 'other'} aria-current={selected === c.id ? 'true' : undefined} onClick={() => choose(c.id)}>
-                <ConstitutionMark c={c} />
-                <span className="contribute-card-text">
-                  <span className="contribute-card-top"><strong>{c.title}</strong>{done.includes(c.id) && <span className="contribute-done">Reviewed</span>}</span>
-                  <span className="contribute-card-meta">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class} · {c.criteria.length} criteria</span>
-                  <span className="contribute-card-summary">{c.summary}</span>
-                </span>
-              </button>
-            </li>)}
-          </ul>
-        </>}
-      </section>
+      </div>
+      <dl className="cx-stats">
+        <div><dt><b>{total}</b> constitutions</dt><dd>Open for review</dd></div>
+        <div><dt><b>3</b> reviews</dt><dd>Our ask of each reviewer</dd></div>
+        <div><dt><b>15</b> minutes</dt><dd>For one constitution</dd></div>
+      </dl>
+    </header>
 
-      {current && data && <ReviewForm key={current.id} c={current} snapshot={data} onDone={() => markDone(current.id)} onNext={() => {
-        const next = data.constitutions.find(x => x.id !== current.id && !done.includes(x.id));
-        choose(next?.id || '');
-      }} />}
+    <div className="contribute-guide">
+      <nav className="contribute-nav" aria-label="Guide sections">
+        <a href="#choose">What to review</a>
+        <a href="#steps">From reading to review</a>
+        <a href="#flow">Where your review goes</a>
+        <a href="#check">What to check</a>
+        <a href="#anatomy">Inside a constitution</a>
+        <a href="#review-form">Write your review</a>
+      </nav>
+      <div className="contribute-body">
+        <section className="cx-section" id="choose" aria-labelledby="choose-heading">
+          <h2 id="choose-heading">What to review</h2>
+          <p className="cx-intro">Pick a tradition you know. Each one is a written constitution: an overview of what it values and a set of criteria a judge model uses to compare two answers.{done.length > 0 && <> <span className="cx-done-count">You have reviewed {done.length}{done.length >= 3 ? '. Thank you.' : '.'}</span></>}</p>
+          {error ? <p className="results-status" role="alert">{error}</p> : !data ? <p className="results-status" role="status">Loading constitutions…</p> : <>
+            <div className="contribute-filters" role="group" aria-label="Filter by kind of tradition">
+              <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>All {total}</button>
+              {classes.map(k => <button type="button" key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{CLASS_LABEL[k] || k}</button>)}
+            </div>
+            <ul className="contribute-grid">
+              {shown.map(c => <li key={c.id}>
+                <button type="button" className="contribute-card" data-class={c.tradition_class || 'other'} aria-current={selected === c.id ? 'true' : undefined} onClick={() => choose(c.id)}>
+                  <ConstitutionMark c={c} />
+                  <span className="contribute-card-text">
+                    <span className="contribute-card-top"><strong>{c.title}</strong>{done.includes(c.id) && <span className="contribute-done">Reviewed</span>}</span>
+                    <span className="contribute-card-meta">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class} · {c.criteria.length} criteria</span>
+                    <span className="contribute-card-summary">{c.summary}</span>
+                  </span>
+                </button>
+              </li>)}
+              <li>
+                <a className="contribute-card is-suggest" href={SUGGEST} target="_blank" rel="noopener noreferrer">
+                  <span className="contribute-mark is-plus" aria-hidden="true">+</span>
+                  <span className="contribute-card-text">
+                    <span className="contribute-card-top"><strong>A tradition we missed</strong></span>
+                    <span className="contribute-card-summary">Suggest it on GitHub. New traditions are welcome as long as there are sources to distil them from.</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </>}
+        </section>
+
+        <section className="cx-section" id="steps" aria-labelledby="steps-heading">
+          <h2 id="steps-heading">From reading to review</h2>
+          <Steps />
+        </section>
+
+        <section className="cx-section" id="flow" aria-labelledby="flow-heading">
+          <h2 id="flow-heading">Where your review goes</h2>
+          <p className="cx-intro">A constitution passes through several hands before it scores a model. Yours is the only one that comes from outside the team.</p>
+          <Flow />
+        </section>
+
+        <section className="cx-section" id="check" aria-labelledby="check-heading">
+          <h2 id="check-heading">What to check</h2>
+          <Checklist />
+        </section>
+
+        <section className="cx-section" id="anatomy" aria-labelledby="anatomy-heading">
+          <h2 id="anatomy-heading">Inside a constitution</h2>
+          <p className="cx-intro">Every constitution has the same four parts. The review form shows each of them.</p>
+          <Anatomy />
+          <aside className="cx-rule">
+            <h3>The two-followers test</h3>
+            <p>Picture two thoughtful followers of the tradition reading the same pair of answers. If they would disagree about which answer a criterion prefers, the criterion is too vague or too narrow. Mark it revise and write the version they would both accept.</p>
+          </aside>
+        </section>
+
+        <section className="cx-section" id="write" aria-labelledby="write-heading">
+          <h2 id="write-heading">Write your review</h2>
+          {current && data
+            ? <ReviewForm key={current.id} c={current} snapshot={data} onDone={() => markDone(current.id)} onNext={() => {
+                const next = data.constitutions.find(x => x.id !== current.id && !done.includes(x.id));
+                choose(next?.id || '');
+              }} />
+            : <div className="cx-empty" id="review-form"><p>Pick a tradition under <a href="#choose">What to review</a> and its form opens here.</p></div>}
+        </section>
+      </div>
     </div>
-  </div>;
+  </>;
+}
+
+const FLOW = [
+  { who: 'Authors', what: 'Draft it', note: 'distilled from sources with several models' },
+  { who: 'You', what: 'Review it', note: 'accurate, complete, specific, judgeable, fair', you: true },
+  { who: 'Authors', what: 'Revise it', note: 'freeze a new version' },
+  { who: 'Judge models', what: 'Apply it', note: 'pick the answer each criterion prefers' },
+  { who: 'EigenBench', what: 'Score models', note: 'judgments become trust and Elo' },
+  { who: 'ValueArena', what: 'Publish', note: 'scores and every judgment, in public' },
+];
+
+/** The path from draft constitution to published score. */
+function Flow() {
+  return <>
+    <ol className="cx-flow">
+      {FLOW.map((f, i) => <li key={i} className={f.you ? 'is-you' : undefined}>
+        <span className="cx-flow-who">{f.who}</span>
+        <strong>{f.what}</strong>
+        <span className="cx-flow-note">{f.note}</span>
+      </li>)}
+    </ol>
+    <div className="cx-back">
+      <p className="cx-back-title"><span aria-hidden="true">↺</span> What sends a constitution back</p>
+      <ul>
+        <li><strong>A wrong claim about the tradition</strong> → rewrite the criterion</li>
+        <li><strong>A central idea missing</strong> → add a criterion</li>
+        <li><strong>A criterion any tradition would accept</strong> → make it specific, or drop it</li>
+        <li><strong>A judge could not apply it</strong> → reword it as a choice between answers</li>
+      </ul>
+    </div>
+  </>;
+}
+
+const PARTS = [
+  { name: 'Overview', tag: 'overview', body: 'A paragraph on what the tradition holds and how it weighs competing goods. Read it first; the criteria should follow from it.' },
+  { name: 'Criteria', tag: 'criteria[]', body: 'Twelve to fourteen sentences that begin “Prefer the response that…”. A judge model reads one at a time and picks between two answers to the same dilemma.' },
+  { name: 'Reasoning', tag: 'criteria[].reasoning', body: 'Why each criterion is there, with the sources it comes from. Open “Why it is here” under any criterion to see it.' },
+  { name: 'Hard cases', tag: 'guidelines[]', body: 'How to decide when two commitments collide. These are often where a tradition is easiest to get wrong.' },
+];
+
+function Anatomy() {
+  return <ol className="cx-parts">
+    {PARTS.map((p, i) => <li key={p.name}>
+      <span className="cx-part-num" aria-hidden="true">{i + 1}</span>
+      <div>
+        <h3>{p.name} <code>{p.tag}</code></h3>
+        <p>{p.body}</p>
+      </div>
+    </li>)}
+  </ol>;
 }
 
 /** The value's pixel icon where ValueArena has one, otherwise a lettered tile in its tradition's colour. */
@@ -167,11 +263,11 @@ function Checklist() {
 }
 
 const STEPS = [
-  { tab: 'Pick', title: 'Pick a tradition you know', body: 'Choose one you have studied, taught or live by. That is where your eye is worth most.', link: ['#choose', 'Browse the constitutions'] },
-  { tab: 'Read', title: 'Read it end to end', body: 'Start with the overview. Then read each criterion: it begins “Prefer the response that…”, and a judge model uses it to choose between two answers.', link: ['#check', 'Keep the five checks in mind'] },
-  { tab: 'Rate', title: 'Rate it on the five checks', body: 'Give each check a score from 1 to 5. If you cannot tell, choose “Can’t judge”.', link: ['#check', 'See the checks'] },
-  { tab: 'Fix', title: 'Fix the criteria', body: 'Mark every criterion keep, revise or remove. When you revise one, write the version you would use.', link: ['#choose', 'Start a review'] },
-  { tab: 'Send', title: 'Send it to the authors', body: 'Submit the form. Reviews go to the constitution authors and are never published. Name and email are optional.', link: ['#choose', 'Choose a constitution'] },
+  { tab: 'Pick', title: 'Pick a tradition you know', body: 'Choose one you have studied, taught or live by. That is where your judgement is worth most.', link: ['#choose', 'Browse the constitutions'] },
+  { tab: 'Read', title: 'Read it end to end', body: 'Start with the overview, then each criterion and its reasoning, then the hard cases.', link: ['#anatomy', 'See the four parts'] },
+  { tab: 'Rate', title: 'Rate it on five checks', body: 'Score accuracy, completeness, specificity, judgeability and fairness from 1 to 5. If you cannot tell, choose “Can’t judge”.', link: ['#check', 'See the checks'] },
+  { tab: 'Fix', title: 'Fix the criteria', body: 'Mark every criterion keep, revise or remove. When you revise one, write the version you would use.', link: ['#anatomy', 'Try the two-followers test'] },
+  { tab: 'Send', title: 'Send it to the authors', body: 'Submit the form. Reviews are never published. Name and email are optional.', link: ['#write', 'Go to the form'] },
 ] as const;
 
 /** A step rail that advances on its own until someone clicks it. */
