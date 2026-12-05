@@ -405,6 +405,8 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
     setState('sent'); onDone();
   };
 
+  // The overview is one dense paragraph; show its first sentence as the lead and the rest as points.
+  const overview = c.overview.split(/(?<=[.!?])\s+(?=[A-Z“"])/).map(t => t.trim()).filter(Boolean);
   const keepRest = () => setVerdicts(v => v.map(x => x || 'keep'));
   const setVerdict = (i: number, v: Verdict) => setVerdicts(p => p.map((x, j) => j === i ? (x === v ? '' : v) : x));
   const optionalDone = [guidelinesComment, missing, comments].filter(t => t.trim()).length;
@@ -441,13 +443,14 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
         <div className="rf-side-actions">
           {message && <p className={`rf-message${state === 'error' ? ' is-error' : ''}`} role="alert">{message}</p>}
           <button type="submit" className="cx-button is-primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Submit review'}</button>
-          <button type="button" className="rf-link" onClick={download}>Download as a file</button>
+          <button type="button" className="cx-button rf-download" onClick={download}><span aria-hidden="true">↓</span><span className="rf-download-long">Download as a file</span><span className="rf-download-short">Download</span></button>
         </div>
       </aside>
 
       <div className="rf-main">
         <section className="rf-section rf-overview">
-          <p>{c.overview}</p>
+          <p className="rf-lead">{overview[0]}</p>
+          {overview.length > 1 && <ul className="rf-points">{overview.slice(1).map((line, i) => <li key={i}>{line}</li>)}</ul>}
         </section>
 
         <section className="rf-section" id="rf-rate" aria-labelledby="rf-rate-h">
