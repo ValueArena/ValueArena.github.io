@@ -46,6 +46,7 @@
   --page-pattern:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 5%,transparent) 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--accent) 5%,transparent) 0 1px,transparent 1px 12px);
   --page-pattern-size:auto;
 }
-/* Contribute: plain page, no tone wash or pattern. */
-.arena-page:has(.contribute-page) { --page-pattern:none; background:var(--bg); }
+/* Contribute: fine paper grain (dots were rejected), distinct from the other sections. */
+.arena-page:has(.contribute-page) { --page-pattern:none; background-color:var(--bg); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.16 0 0 0 0 0.1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size:220px 220px; }
+[data-theme='dark'] .arena-page:has(.contribute-page) { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .arena-page:has(.contribute-page)::before { display:none; }
