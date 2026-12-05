@@ -76,7 +76,7 @@ export function ConstitutionReview() {
 
     <div className="contribute-guide">
       <nav className="contribute-nav" aria-label="Guide sections">
-        <a href="#steps">From reading to review</a>
+        <a href="#steps">How it works</a>
         <a href="#choose">What to review</a>
         <a href="#flow">Where your review goes</a>
         <a href="#check">What to check</a>
@@ -84,7 +84,7 @@ export function ConstitutionReview() {
       </nav>
       <div className="contribute-body">
         <section className="cx-section" id="steps" aria-labelledby="steps-heading">
-          <h2 id="steps-heading">From reading to review</h2>
+          <h2 id="steps-heading">How it works</h2>
           <Steps />
         </section>
 
@@ -359,7 +359,6 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
-  const source = `https://github.com/${snapshot.repo}/blob/${snapshot.commit}/${c.path}`;
   const rated = RUBRIC.filter(r => ratings[r.key] !== undefined).length;
   const judged = verdicts.filter(Boolean).length;
   // Every part is optional; we only refuse a completely empty form.
@@ -420,7 +419,6 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
       <div>
         <p className="rf-kicker">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class}{c.tradition ? ` · ${c.tradition}` : ''}</p>
         <h1 id="review-title">{c.title}</h1>
-        <p className="rf-meta">Version {c.version}{c.authors.length ? ` · ${c.authors.join(' and ')}` : ''} · <a href={source} target="_blank" rel="noopener noreferrer">Source</a></p>
       </div>
     </header>
 
