@@ -756,6 +756,7 @@ html { scroll-padding-top:88px; }
 .arena-brand-stack .arena-brand { line-height:1.1; }
 .arena-org { display:flex; align-items:center; gap:5px; color:var(--text-secondary)!important; font:500 11.5px/1.2 var(--font-body); white-space:nowrap; }
 .arena-org:hover { color:var(--text)!important; }
+.arena-org:hover span { text-decoration:underline; text-underline-offset:3px; }
 .arena-org-mark { width:14px; height:14px; flex-shrink:0; }
 .arena-org-mark.is-light { display:none; }
 [data-theme=light] .arena-org-mark.is-light { display:block; }
