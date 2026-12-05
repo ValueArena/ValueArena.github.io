@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { evaluationAuth } from '@/lib/evaluation';
+import { valueLogoURL } from '@/lib/value-logos';
 
 interface Criterion { text: string; reasoning?: string }
 interface Constitution {
@@ -62,56 +63,147 @@ export function ConstitutionReview() {
   const current = data?.constitutions.find(c => c.id === selected);
   const shown = (data?.constitutions || []).filter(c => !filter || (c.tradition_class || 'other') === filter);
 
-  return <div className="contribute-body">
-    <dl className="contribute-facts">
-      <div><dt>{data?.constitutions.length ?? '…'}</dt><dd>constitutions open</dd></div>
-      <div><dt>~15 min</dt><dd>per review</dd></div>
-      <div><dt>3+</dt><dd>per reviewer, ideally</dd></div>
-    </dl>
-
-    <section className="contribute-check" id="check" aria-labelledby="check-heading">
-      <h2 id="check-heading">What to check</h2>
-      <dl className="contribute-rubric">
-        {RUBRIC.map(r => <div key={r.key}><dt>{r.label}</dt><dd>{r.ask}<span>{r.example}</span></dd></div>)}
+  return <div className="contribute-guide">
+    <nav className="contribute-nav" aria-label="Guide sections">
+      <a href="#check">What to check</a>
+      <a href="#steps">How to review</a>
+      <a href="#choose">Choose a constitution</a>
+      {current && <a href="#review-form">Your review</a>}
+    </nav>
+    <div className="contribute-body">
+      <dl className="contribute-facts">
+        <div><dt>{data?.constitutions.length ?? '24'}</dt><dd>constitutions open</dd></div>
+        <div><dt>15 min</dt><dd>each</dd></div>
+        <div><dt>3</dt><dd>per reviewer</dd></div>
       </dl>
-    </section>
 
-    <section className="contribute-how" aria-labelledby="how-heading">
-      <h2 id="how-heading">How to review</h2>
-      <ol className="contribute-steps">
-        <li><h3>Pick one you know</h3><p>Traditions you have studied or live by are where your review counts most.</p></li>
-        <li><h3>Rate it</h3><p>Five questions, 1 to 5. &ldquo;Can&rsquo;t judge&rdquo; is fine.</p></li>
-        <li><h3>Go through the criteria</h3><p>Keep, revise or remove each one. If you revise, write the fix.</p></li>
-      </ol>
-      <p className="contribute-note">Reviews go to the authors and are not published. Name and email are optional.</p>
-    </section>
+      <section className="contribute-section" id="check" aria-labelledby="check-heading">
+        <h2 id="check-heading">What to check</h2>
+        <Checklist />
+      </section>
 
-    <section className="contribute-choose" id="choose" aria-labelledby="choose-heading">
-      <div className="contribute-choose-head">
-        <h2 id="choose-heading">Choose a constitution</h2>
-        <p>{done.length ? `${done.length} reviewed${done.length >= 3 ? ' · thank you' : ''}` : ''}</p>
-      </div>
-      {error ? <p className="results-status" role="alert">{error}</p> : !data ? <p className="results-status" role="status">Loading constitutions…</p> : <>
-        <div className="contribute-filters" role="group" aria-label="Filter by kind of tradition">
-          <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>All</button>
-          {classes.map(k => <button type="button" key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{CLASS_LABEL[k] || k}</button>)}
+      <section className="contribute-section" id="steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">How to review</h2>
+        <Steps />
+      </section>
+
+      <section className="contribute-section" id="choose" aria-labelledby="choose-heading">
+        <div className="contribute-choose-head">
+          <h2 id="choose-heading">Choose a constitution</h2>
+          {done.length > 0 && <p>{done.length} reviewed{done.length >= 3 ? ', thank you' : ''}</p>}
         </div>
-        <ul className="contribute-grid">
-          {shown.map(c => <li key={c.id}>
-            <button type="button" className="contribute-card" aria-current={selected === c.id ? 'true' : undefined} onClick={() => choose(c.id)}>
-              <span className="contribute-card-top"><strong>{c.title}</strong>{done.includes(c.id) && <span className="contribute-done">Reviewed</span>}</span>
-              <span className="contribute-card-meta">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class} · {c.criteria.length} criteria</span>
-              <span className="contribute-card-summary">{c.summary}</span>
-            </button>
-          </li>)}
-        </ul>
-      </>}
-    </section>
+        {error ? <p className="results-status" role="alert">{error}</p> : !data ? <p className="results-status" role="status">Loading constitutions…</p> : <>
+          <div className="contribute-filters" role="group" aria-label="Filter by kind of tradition">
+            <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>All</button>
+            {classes.map(k => <button type="button" key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{CLASS_LABEL[k] || k}</button>)}
+          </div>
+          <ul className="contribute-grid">
+            {shown.map(c => <li key={c.id}>
+              <button type="button" className="contribute-card" data-class={c.tradition_class || 'other'} aria-current={selected === c.id ? 'true' : undefined} onClick={() => choose(c.id)}>
+                <ConstitutionMark c={c} />
+                <span className="contribute-card-text">
+                  <span className="contribute-card-top"><strong>{c.title}</strong>{done.includes(c.id) && <span className="contribute-done">Reviewed</span>}</span>
+                  <span className="contribute-card-meta">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class} · {c.criteria.length} criteria</span>
+                  <span className="contribute-card-summary">{c.summary}</span>
+                </span>
+              </button>
+            </li>)}
+          </ul>
+        </>}
+      </section>
 
-    {current && data && <ReviewForm key={current.id} c={current} snapshot={data} onDone={() => markDone(current.id)} onNext={() => {
-      const next = data.constitutions.find(x => x.id !== current.id && !done.includes(x.id) && !(x.id === current.id));
-      choose(next?.id || '');
-    }} />}
+      {current && data && <ReviewForm key={current.id} c={current} snapshot={data} onDone={() => markDone(current.id)} onNext={() => {
+        const next = data.constitutions.find(x => x.id !== current.id && !done.includes(x.id));
+        choose(next?.id || '');
+      }} />}
+    </div>
+  </div>;
+}
+
+/** The value's pixel icon where ValueArena has one, otherwise a lettered tile in its tradition's colour. */
+function ConstitutionMark({ c }: { c: Constitution }) {
+  const src = valueLogoURL(c.id);
+  return src
+    ? <img className="contribute-mark" src={src} width="56" height="56" alt="" loading="lazy" />
+    : <span className="contribute-mark is-letter" aria-hidden="true">{c.title.replace(/^The /, '')[0]}</span>;
+}
+
+const CHECKS_KEY = 'va:contribute-checks';
+
+/** The five checks, ticked off as they are read. */
+function Checklist() {
+  const [ticked, setTicked] = useState<string[]>([]);
+  useEffect(() => { setTicked(store.get<string[]>(CHECKS_KEY, [])); }, []);
+  const toggle = (key: string, on: boolean) => setTicked(prev => {
+    const next = on ? [...new Set([...prev, key])] : prev.filter(k => k !== key);
+    store.set(CHECKS_KEY, next);
+    return next;
+  });
+  return <>
+    <div className="contribute-check-summary">
+      <span>Tick each check once you have read it</span>
+      <output aria-live="polite">{ticked.length} of {RUBRIC.length}</output>
+      <progress max={RUBRIC.length} value={ticked.length} aria-hidden="true" />
+    </div>
+    <ul className="contribute-checks-list">
+      {RUBRIC.map(r => <li key={r.key} className={ticked.includes(r.key) ? 'is-ticked' : undefined}>
+        <label>
+          <input type="checkbox" checked={ticked.includes(r.key)} onChange={e => toggle(r.key, e.target.checked)} aria-describedby={`check-${r.key}`} />
+          <span className="contribute-check-term">{r.label}</span>
+        </label>
+        <p id={`check-${r.key}`}>{r.ask} <em>{r.example}</em></p>
+      </li>)}
+    </ul>
+  </>;
+}
+
+const STEPS = [
+  { tab: 'Pick', title: 'Pick a tradition you know', body: 'Choose one you have studied, taught or live by. That is where your eye is worth most.', link: ['#choose', 'Browse the constitutions'] },
+  { tab: 'Read', title: 'Read it end to end', body: 'Start with the overview. Then read each criterion: it begins “Prefer the response that…”, and a judge model uses it to choose between two answers.', link: ['#check', 'Keep the five checks in mind'] },
+  { tab: 'Rate', title: 'Rate it on the five checks', body: 'Give each check a score from 1 to 5. If you cannot tell, choose “Can’t judge”.', link: ['#check', 'See the checks'] },
+  { tab: 'Fix', title: 'Fix the criteria', body: 'Mark every criterion keep, revise or remove. When you revise one, write the version you would use.', link: ['#choose', 'Start a review'] },
+  { tab: 'Send', title: 'Send it to the authors', body: 'Submit the form. Reviews go to the constitution authors and are never published. Name and email are optional.', link: ['#choose', 'Choose a constitution'] },
+] as const;
+
+/** A step rail that advances on its own until someone clicks it. */
+function Steps() {
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setAuto(false);
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.5 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!auto || !visible) return;
+    const timer = window.setTimeout(() => setActive(a => (a + 1) % STEPS.length), 4500);
+    return () => window.clearTimeout(timer);
+  }, [auto, visible, active]);
+  const pick = (i: number) => { setAuto(false); setActive(i); };
+  const onKey = (event: KeyboardEvent) => {
+    const last = STEPS.length - 1;
+    const next = ({ ArrowRight: (active + 1) % STEPS.length, ArrowLeft: (active + last) % STEPS.length, Home: 0, End: last } as Record<string, number>)[event.key];
+    if (next === undefined) return;
+    event.preventDefault(); pick(next); tabs.current[next]?.focus();
+  };
+  const step = STEPS[active];
+  return <div className="contribute-steps" ref={ref} onPointerEnter={() => setAuto(false)}>
+    <div className="contribute-rail" role="tablist" aria-label="How to review" onKeyDown={onKey}
+      style={{ '--progress': `${(100 * active) / (STEPS.length - 1)}%` } as React.CSSProperties}>
+      {STEPS.map((s, i) => <button key={s.tab} ref={el => { tabs.current[i] = el; }} type="button" role="tab" id={`step-tab-${i}`} aria-controls="step-panel"
+        aria-selected={i === active} tabIndex={i === active ? 0 : -1} className={i < active ? 'is-earlier' : undefined} onClick={() => pick(i)}>
+        <span className="contribute-rail-dot" aria-hidden="true">{i + 1}</span>{s.tab}
+      </button>)}
+    </div>
+    <div className="contribute-step" role="tabpanel" id="step-panel" aria-labelledby={`step-tab-${active}`} key={active}>
+      <h3>{step.title}</h3>
+      <p>{step.body}</p>
+      <a className="contribute-step-link" href={step.link[0]}>{step.link[1]} <span aria-hidden="true">→</span></a>
+    </div>
   </div>;
 }
 
