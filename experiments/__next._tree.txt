@@ -4,6 +4,6 @@
 :HL["/_next/static/css/df713b8f08648403.css","style"]
 :HL["/_next/static/css/b2aea1d897046292.css","style"]
 :HL["/_next/static/css/05d25c534d97a9fe.css","style"]
-:HL["/_next/static/css/a4c39fb17d0a8111.css","style"]
+:HL["/_next/static/css/76c129807dd47558.css","style"]
 :HL["/assets/art/experiment-archive.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"experiments","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"5LQlBUWCTVhuLb4Z-WGia"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"experiments","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"bBUNtqHoie5qpK6eWlpEU"}
