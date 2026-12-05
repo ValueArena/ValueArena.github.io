@@ -14,7 +14,7 @@ interface Constitution {
 interface Snapshot { repo: string; commit: string; built: string; constitutions: Constitution[] }
 
 type Verdict = 'keep' | 'revise' | 'remove' | '';
-interface Reviewer { name: string; email: string; background: string[]; acknowledge: boolean }
+interface Reviewer { name: string; email: string; background: string[]; backgroundOther?: string; acknowledge: boolean }
 
 const RUBRIC = [
   { key: 'fidelity', label: 'Accurate', ask: 'Says what the tradition actually holds.', example: 'Flag misattributed quotes, anachronisms and wrong emphasis.' },
@@ -379,7 +379,8 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
     comments: comments.trim() || null,
     reviewer_name: reviewer.name.trim() || null,
     reviewer_email: reviewer.email.trim() || null,
-    background: reviewer.background,
+    // Stored in the existing text[] column, so 'Other' carries what the reviewer wrote.
+    background: reviewer.background.map(bg => bg === 'Other' && reviewer.backgroundOther?.trim() ? `Other: ${reviewer.backgroundOther.trim()}` : bg),
     familiarity: familiarity || null,
     acknowledge: reviewer.acknowledge,
   });
@@ -503,6 +504,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
           </div>
           <div className="rf-field"><span>Background</span>
             <div className="rf-chips">{BACKGROUNDS.map(bg => <label key={bg}><input type="checkbox" checked={reviewer.background.includes(bg)} onChange={e => updateReviewer({ background: e.target.checked ? [...reviewer.background, bg] : reviewer.background.filter(x => x !== bg) })} /><span>{bg}</span></label>)}</div>
+            {reviewer.background.includes('Other') && <input className="rf-other" aria-label="Your background" placeholder="Your background, in a few words" value={reviewer.backgroundOther || ''} onChange={e => updateReviewer({ backgroundOther: e.target.value })} maxLength={200} autoFocus />}
           </div>
           <div className="rf-field" role="radiogroup" aria-label={`How well do you know ${c.title}?`}><span>How well do you know {c.title}?</span>
             <div className="rf-seg is-words">{[['1', 'Barely'], ['2', 'A little'], ['3', 'Fairly well'], ['4', 'Well'], ['5', 'Expert']].map(([n, l]) => <label key={n}><input type="radio" name="familiarity" checked={familiarity === Number(n)} onChange={() => setFamiliarity(Number(n))} /><span>{l}</span></label>)}</div>

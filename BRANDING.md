@@ -73,8 +73,9 @@ Nothing should shout. These are ceilings, not targets.
 
 - All illustration is 16-bit isometric pixel art in the house palette: muted
   forest green, dusty terracotta, pale ochre, charcoal and cream highlights. It
-  has dark outlines, two or three shades per surface, and no text, people,
-  glow or gradients.
+  has dark outlines, two or three shades per surface, and no text, glow or
+  gradients. Small stylised people are fine when the subject is people (the
+  Contribute round table).
 - Keep each piece simple: one idea, at most two or three objects. No sparkles,
   stars, confetti or scattered bits; busy scenes read as AI slop.
 - **No more computers or terminals.** The site already has too many. New art

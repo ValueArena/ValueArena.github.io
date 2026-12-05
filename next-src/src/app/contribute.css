@@ -469,3 +469,4 @@
 /* Review form side panel note */
 .rf-note { margin:0; font-size:14px; line-height:1.5; color:var(--text-secondary); }
 @media (max-width:900px) { .rf-note { display:none; } }
+.rf-other { max-width:420px; margin-top:10px; }
