@@ -328,3 +328,4 @@
 }
 @media (max-width:900px) { .cx-hero-art { order:-1; max-width:150px; } }
 .cx-callout { border-left:0; border-radius:10px; }
+.cx-rule { border-left:0; border-radius:12px; }
