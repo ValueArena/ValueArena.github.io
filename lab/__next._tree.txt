@@ -4,6 +4,6 @@
 :HL["/_next/static/css/97855326313f1bef.css","style"]
 :HL["/_next/static/css/b2aea1d897046292.css","style"]
 :HL["/_next/static/css/05d25c534d97a9fe.css","style"]
-:HL["/_next/static/css/87951069e1e03ad0.css","style"]
+:HL["/_next/static/css/7e46caed2ac425f0.css","style"]
 :HL["/assets/art/laisr-pixel-mark.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"lab","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"OffolWG3ckptJfrII7E7s"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"lab","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"13N7ah8aE2Ot5Z47S2xB6"}
