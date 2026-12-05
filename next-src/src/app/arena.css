@@ -751,3 +751,9 @@ html { scroll-padding-top:88px; }
 .arena-skyline-scroll { scrollbar-width:none; -ms-overflow-style:none; }
 .arena-skyline-scroll::-webkit-scrollbar { display:none; }
 
+/* "A characterinstitute.ai project" sits under the ValueArena name in the brand pill. */
+.arena-brand-stack { display:flex; flex-direction:column; justify-content:center; line-height:1; }
+.arena-brand-stack .arena-brand { line-height:1.15; }
+.arena-org-link { margin-top:2px; font:500 10px/1.2 var(--font-mono); letter-spacing:.02em; color:var(--text-muted)!important; }
+.arena-org-link:hover { color:var(--accent)!important; text-decoration:underline; text-underline-offset:2px; }
+@media(max-width:760px) { .arena-org-link { font-size:9px; } }
