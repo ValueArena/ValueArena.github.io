@@ -40,3 +40,9 @@
   --page-pattern:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,transparent) 0 1px,transparent 1px 9px);
   --page-pattern-size:auto;
 }
+/* Contribute: a quiet cross-hatch, distinct from the other sections. */
+.arena-page:has(.contribute-page) {
+  --page-tone:var(--band-dusk);
+  --page-pattern:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 5%,transparent) 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--accent) 5%,transparent) 0 1px,transparent 1px 12px);
+  --page-pattern-size:auto;
+}

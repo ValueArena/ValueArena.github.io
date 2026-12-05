@@ -51,6 +51,7 @@ export function ArenaShell({ children }: { children: React.ReactNode }) {
               <a href="/results/" aria-current={pathname.startsWith('/results') ? 'page' : undefined} onClick={closeMenus}>Results</a>
               <a href="/transcript/" aria-current={pathname.startsWith('/transcript') ? 'page' : undefined} onClick={closeMenus}>Transcript</a>
               <a href="/experiments/" aria-current={pathname.startsWith('/experiments') ? 'page' : undefined} onClick={closeMenus}>Experiments</a>
+              <a href="/contribute/" aria-current={pathname.startsWith('/contribute') ? 'page' : undefined} onClick={closeMenus}>Contribute</a>
               <a href="/evaluate/" aria-current={/^\/(evaluate|evaluation)/.test(pathname) ? 'page' : undefined} onClick={closeMenus}>Run an evaluation</a>
             </div>}
           </div>
@@ -63,7 +64,7 @@ export function ArenaShell({ children }: { children: React.ReactNode }) {
     <div className="arena-page"><main id="main-content" className="arena-content">{children}</main></div>
     {pathname === '/' && !separateTool && <footer className="home-footer"><div className="home-footer-inner">
       <a className="home-footer-brand" href="/">ValueArena</a>
-      <nav aria-label="Footer"><a href="/constitutions/">Values</a><a href="/leaderboard/">Leaderboard</a><a href="/compare/">Compare</a><a href="/methodology/">Methodology</a></nav>
+      <nav aria-label="Footer"><a href="/constitutions/">Values</a><a href="/leaderboard/">Leaderboard</a><a href="/compare/">Compare</a><a href="/methodology/">Methodology</a><a href="/contribute/">Contribute</a></nav>
       <nav className="home-footer-resources" aria-label="Lab and open source"><a href="https://characterinstitute.ai/">Character Institute</a><a href="/lab/">LAISR Lab</a><a href="https://huggingface.co/LAISR">Hugging Face</a><a href="https://github.com/ValueArena/ValueArena.github.io">GitHub</a></nav>
       <div className="home-footer-marks"><a className="home-footer-art-link" href="https://characterinstitute.ai/" aria-label="Character Institute"><img className="home-footer-org is-dark" src="/assets/brand/aici-mark-reversed.svg" width="56" height="56" alt="" loading="lazy" /><img className="home-footer-org is-light" src="/assets/brand/aici-mark.svg" width="56" height="56" alt="" loading="lazy" /></a><a className="home-footer-art-link" href="/lab/" aria-label="LAISR Lab"><img className="home-footer-art" src="/assets/art/laisr-pixel-mark.webp" width="72" height="72" alt="" loading="lazy" /></a></div>
     </div></footer>}
