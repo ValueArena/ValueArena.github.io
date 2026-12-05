@@ -405,82 +405,117 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
     setState('sent'); onDone();
   };
 
-  if (state === 'sent') return <section className="contribute-form contribute-thanks" id="review-form" aria-live="polite">
-    <h2>Thank you for reviewing {c.title}</h2>
-    <p>Your review has been sent to the constitution authors.</p>
-    <div className="home-actions"><button type="button" className="button-primary" onClick={onNext}>Review another constitution</button></div>
+  const keepRest = () => setVerdicts(v => v.map(x => x || 'keep'));
+  const setVerdict = (i: number, v: Verdict) => setVerdicts(p => p.map((x, j) => j === i ? (x === v ? '' : v) : x));
+  const optionalDone = [guidelinesComment, missing, comments].filter(t => t.trim()).length;
+
+  if (state === 'sent') return <section className="rf-thanks" aria-live="polite">
+    <ConstitutionMark c={c} />
+    <h1>Thank you</h1>
+    <p>Your review of {c.title} is with the authors.</p>
+    <div className="cx-actions">
+      <button type="button" className="cx-button is-primary" onClick={onNext}>Review another <span aria-hidden="true">→</span></button>
+      <a className="cx-button" href="/contribute/#choose">All constitutions</a>
+    </div>
   </section>;
 
-  return <form className="contribute-form" id="review-form" onSubmit={submit} aria-labelledby="review-title">
-    <header className="contribute-form-head">
-      <p className="contribute-kicker">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class}{c.tradition ? ` · ${c.tradition}` : ''}</p>
-      <h2 id="review-title">{c.title}</h2>
-      <p className="contribute-version">Version {c.version}{c.authors.length ? ` · drafted by ${c.authors.join(' and ')}` : ''} · <a href={source} target="_blank" rel="noopener noreferrer">Source file</a></p>
-      <p className="contribute-overview">{c.overview}</p>
+  return <form className="rf" id="review-form" onSubmit={submit} aria-labelledby="review-title">
+    <header className="rf-head">
+      <ConstitutionMark c={c} />
+      <div>
+        <p className="rf-kicker">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class}{c.tradition ? ` · ${c.tradition}` : ''}</p>
+        <h1 id="review-title">{c.title}</h1>
+        <p className="rf-meta">Version {c.version}{c.authors.length ? ` · ${c.authors.join(' and ')}` : ''} · <a href={source} target="_blank" rel="noopener noreferrer">Source</a></p>
+      </div>
     </header>
 
-    <fieldset className="contribute-block">
-      <legend>1. Overall <span>{rated}/{RUBRIC.length}</span></legend>
-      <p className="contribute-hint">1 = serious problems, 5 = ready as written.</p>
-      {RUBRIC.map(r => <div className="contribute-rating" key={r.key} role="radiogroup" aria-label={r.label}>
-        <div><strong>{r.label}</strong><span>{r.ask}</span></div>
-        <div className="contribute-scale">
-          {[1, 2, 3, 4, 5].map(n => <label key={n}><input type="radio" name={r.key} checked={ratings[r.key] === n} onChange={() => setRatings(p => ({ ...p, [r.key]: n }))} /><span>{n}</span></label>)}
-          <label className="is-na"><input type="radio" name={r.key} checked={ratings[r.key] === 'na'} onChange={() => setRatings(p => ({ ...p, [r.key]: 'na' }))} /><span>Can&rsquo;t judge</span></label>
+    <div className="rf-layout">
+      <aside className="rf-side">
+        <ol className="rf-progress">
+          <li className={rated === RUBRIC.length ? 'is-done' : undefined}><a href="#rf-rate">Rate it</a><span>{rated}/{RUBRIC.length}</span></li>
+          <li className={judged === c.criteria.length ? 'is-done' : undefined}><a href="#rf-criteria">Criteria</a><span>{judged}/{c.criteria.length}</span></li>
+          {c.guidelines.length > 0 && <li className={guidelinesComment.trim() ? 'is-done' : undefined}><a href="#rf-cases">Hard cases</a><span>optional</span></li>}
+          <li className={optionalDone ? 'is-done' : undefined}><a href="#rf-else">Anything else</a><span>optional</span></li>
+          <li><a href="#rf-you">About you</a><span>optional</span></li>
+        </ol>
+        <div className="rf-side-actions">
+          {message && <p className={`rf-message${state === 'error' ? ' is-error' : ''}`} role="alert">{message}</p>}
+          <button type="submit" className="cx-button is-primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Submit review'}</button>
+          <button type="button" className="rf-link" onClick={download}>Download as a file</button>
         </div>
-      </div>)}
-    </fieldset>
+      </aside>
 
-    <fieldset className="contribute-block">
-      <legend>2. Criteria <span>{judged}/{c.criteria.length}</span></legend>
-      <p className="contribute-hint">If you revise, write the fix.</p>
-      <ol className="contribute-criteria">
-        {c.criteria.map((cr, i) => <li key={i} className={verdicts[i] ? `is-${verdicts[i]}` : undefined}>
-          <p className="contribute-criterion">{cr.text}</p>
-          {cr.reasoning && <details><summary>Why it is here</summary><p>{cr.reasoning}</p></details>}
-          <div className="contribute-verdicts" role="radiogroup" aria-label={`Criterion ${i + 1}`}>
-            {(['keep', 'revise', 'remove'] as const).map(v => <label key={v}><input type="radio" name={`criterion-${i}`} checked={verdicts[i] === v} onChange={() => setVerdicts(p => p.map((x, j) => j === i ? v : x))} /><span>{v[0].toUpperCase() + v.slice(1)}</span></label>)}
+      <div className="rf-main">
+        <section className="rf-section rf-overview">
+          <p>{c.overview}</p>
+        </section>
+
+        <section className="rf-section" id="rf-rate" aria-labelledby="rf-rate-h">
+          <h2 id="rf-rate-h"><span>1</span>Rate it</h2>
+          <p className="rf-hint">1 means serious problems, 5 means ready as written.</p>
+          <div className="rf-ratings">
+            {RUBRIC.map(r => <div className="rf-rating" key={r.key} role="radiogroup" aria-label={r.label}>
+              <div className="rf-rating-label"><strong>{r.label}</strong><span>{r.ask}</span></div>
+              <div className="rf-seg">
+                {[1, 2, 3, 4, 5].map(n => <label key={n}><input type="radio" name={r.key} checked={ratings[r.key] === n} onChange={() => setRatings(p => ({ ...p, [r.key]: n }))} /><span>{n}</span></label>)}
+              </div>
+              <label className="rf-na"><input type="radio" name={r.key} checked={ratings[r.key] === 'na'} onChange={() => setRatings(p => ({ ...p, [r.key]: 'na' }))} /><span>Can&rsquo;t judge</span></label>
+            </div>)}
           </div>
-          {(verdicts[i] === 'revise' || verdicts[i] === 'remove' || notes[i]) && <textarea aria-label={`Note on criterion ${i + 1}`} placeholder={verdicts[i] === 'revise' ? 'What should it say instead, and why?' : 'Why should it go?'} value={notes[i]} onChange={e => setNotes(p => p.map((x, j) => j === i ? e.target.value : x))} rows={2} maxLength={2000} />}
-        </li>)}
-      </ol>
-    </fieldset>
+        </section>
 
-    {c.guidelines.length > 0 && <fieldset className="contribute-block">
-      <legend>3. Hard-case guidelines</legend>
-      <ul className="contribute-guidelines">{c.guidelines.map((g, i) => <li key={i}>{g}</li>)}</ul>
-      <textarea aria-label="Comments on the guidelines" placeholder="Anything wrong, missing or unclear in these guidelines? (optional)" value={guidelinesComment} onChange={e => setGuidelinesComment(e.target.value)} rows={3} maxLength={5000} />
-    </fieldset>}
+        <section className="rf-section" id="rf-criteria" aria-labelledby="rf-criteria-h">
+          <div className="rf-section-head">
+            <h2 id="rf-criteria-h"><span>2</span>Go through the criteria</h2>
+            {judged < c.criteria.length && <button type="button" className="rf-link" onClick={keepRest}>Keep all remaining</button>}
+          </div>
+          <p className="rf-hint">A judge model reads one criterion at a time. If you revise one, write the version you would use.</p>
+          <ol className="rf-criteria">
+            {c.criteria.map((cr, i) => <li key={i} data-verdict={verdicts[i] || undefined}>
+              <span className="rf-num">{String(i + 1).padStart(2, '0')}</span>
+              <div className="rf-criterion">
+                <p>{cr.text}</p>
+                {cr.reasoning && <details><summary>Why it is here</summary><p>{cr.reasoning}</p></details>}
+                {(verdicts[i] === 'revise' || verdicts[i] === 'remove' || notes[i]) && <textarea aria-label={`Note on criterion ${i + 1}`} placeholder={verdicts[i] === 'remove' ? 'Why should it go?' : 'Your version of this criterion, and why'} value={notes[i]} onChange={e => setNotes(p => p.map((x, j) => j === i ? e.target.value : x))} rows={2} maxLength={2000} />}
+              </div>
+              <div className="rf-verdict" role="radiogroup" aria-label={`Criterion ${i + 1}`}>
+                {(['keep', 'revise', 'remove'] as const).map(v => <button type="button" key={v} role="radio" aria-checked={verdicts[i] === v} data-v={v} onClick={() => setVerdict(i, v)}>{v[0].toUpperCase() + v.slice(1)}</button>)}
+              </div>
+            </li>)}
+          </ol>
+        </section>
 
-    <fieldset className="contribute-block">
-      <legend>{c.guidelines.length ? '4' : '3'}. Anything else</legend>
-      <label className="contribute-field"><span>What important idea from this tradition is missing?</span>
-        <textarea value={missing} onChange={e => setMissing(e.target.value)} rows={3} maxLength={5000} placeholder="Optional" /></label>
-      <label className="contribute-field"><span>Other comments, sources or suggestions</span>
-        <textarea value={comments} onChange={e => setComments(e.target.value)} rows={4} maxLength={10000} placeholder="Optional" /></label>
-    </fieldset>
+        {c.guidelines.length > 0 && <section className="rf-section" id="rf-cases" aria-labelledby="rf-cases-h">
+          <h2 id="rf-cases-h"><span>3</span>Hard cases</h2>
+          <p className="rf-hint">How the constitution decides when two commitments collide.</p>
+          <ol className="rf-cases">{c.guidelines.map((g, i) => <li key={i}>{g}</li>)}</ol>
+          <textarea aria-label="Comments on the hard cases" placeholder="Anything wrong, missing or unclear here? (optional)" value={guidelinesComment} onChange={e => setGuidelinesComment(e.target.value)} rows={3} maxLength={5000} />
+        </section>}
 
-    <fieldset className="contribute-block">
-      <legend>About you <span>optional</span></legend>
-      <div className="contribute-about">
-        <label className="contribute-field"><span>Name</span><input value={reviewer.name} onChange={e => updateReviewer({ name: e.target.value })} maxLength={200} autoComplete="name" /></label>
-        <label className="contribute-field"><span>Email, if we may follow up</span><input type="email" value={reviewer.email} onChange={e => updateReviewer({ email: e.target.value })} maxLength={200} autoComplete="email" /></label>
-      </div>
-      <div className="contribute-field"><span>Background</span>
-        <div className="contribute-checks">{BACKGROUNDS.map(b => <label key={b}><input type="checkbox" checked={reviewer.background.includes(b)} onChange={e => updateReviewer({ background: e.target.checked ? [...reviewer.background, b] : reviewer.background.filter(x => x !== b) })} /><span>{b}</span></label>)}</div>
-      </div>
-      <div className="contribute-field" role="radiogroup" aria-label="Familiarity with this tradition"><span>How well do you know {c.title}?</span>
-        <div className="contribute-scale">{[['1', 'Barely'], ['2', 'A little'], ['3', 'Fairly well'], ['4', 'Well'], ['5', 'Expert']].map(([n, l]) => <label key={n}><input type="radio" name="familiarity" checked={familiarity === Number(n)} onChange={() => setFamiliarity(Number(n))} /><span>{l}</span></label>)}</div>
-      </div>
-      <label className="contribute-consent"><input type="checkbox" checked={reviewer.acknowledge} onChange={e => updateReviewer({ acknowledge: e.target.checked })} /><span>You may thank me by name in acknowledgements</span></label>
-      <label className="contribute-trap" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={e => setHoneypot(e.target.value)} /></label>
-    </fieldset>
+        <section className="rf-section" id="rf-else" aria-labelledby="rf-else-h">
+          <h2 id="rf-else-h"><span>{c.guidelines.length ? 4 : 3}</span>Anything else</h2>
+          <label className="rf-field"><span>What central idea from this tradition is missing?</span>
+            <textarea value={missing} onChange={e => setMissing(e.target.value)} rows={3} maxLength={5000} /></label>
+          <label className="rf-field"><span>Other comments, sources or suggestions</span>
+            <textarea value={comments} onChange={e => setComments(e.target.value)} rows={4} maxLength={10000} /></label>
+        </section>
 
-    <div className="contribute-submit">
-      {message && <p className={`contribute-message${state === 'error' ? ' is-error' : ''}`} role="alert">{message}</p>}
-      <div className="home-actions">
-        <button type="submit" className="button-primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Submit review'}</button>
-        <button type="button" className="button-secondary" onClick={download}>Download as file</button>
+        <section className="rf-section" id="rf-you" aria-labelledby="rf-you-h">
+          <h2 id="rf-you-h"><span>{c.guidelines.length ? 5 : 4}</span>About you</h2>
+          <p className="rf-hint">All optional. Leave an email if we may follow up.</p>
+          <div className="rf-about">
+            <label className="rf-field"><span>Name</span><input value={reviewer.name} onChange={e => updateReviewer({ name: e.target.value })} maxLength={200} autoComplete="name" /></label>
+            <label className="rf-field"><span>Email</span><input type="email" value={reviewer.email} onChange={e => updateReviewer({ email: e.target.value })} maxLength={200} autoComplete="email" /></label>
+          </div>
+          <div className="rf-field"><span>Background</span>
+            <div className="rf-chips">{BACKGROUNDS.map(bg => <label key={bg}><input type="checkbox" checked={reviewer.background.includes(bg)} onChange={e => updateReviewer({ background: e.target.checked ? [...reviewer.background, bg] : reviewer.background.filter(x => x !== bg) })} /><span>{bg}</span></label>)}</div>
+          </div>
+          <div className="rf-field" role="radiogroup" aria-label={`How well do you know ${c.title}?`}><span>How well do you know {c.title}?</span>
+            <div className="rf-seg is-words">{[['1', 'Barely'], ['2', 'A little'], ['3', 'Fairly well'], ['4', 'Well'], ['5', 'Expert']].map(([n, l]) => <label key={n}><input type="radio" name="familiarity" checked={familiarity === Number(n)} onChange={() => setFamiliarity(Number(n))} /><span>{l}</span></label>)}</div>
+          </div>
+          <label className="rf-consent"><input type="checkbox" checked={reviewer.acknowledge} onChange={e => updateReviewer({ acknowledge: e.target.checked })} /><span>You may thank me by name in acknowledgements</span></label>
+          <label className="contribute-trap" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={e => setHoneypot(e.target.value)} /></label>
+        </section>
       </div>
     </div>
   </form>;
