@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[91131,["5730","static/chunks/44530001-2f4e96388e27a973.js","3953","static/chunks/3953-f2ecb339ec8b6554.js","9656","static/chunks/app/contribute/page-e35f1879bc040c9d.js"],"ConstitutionReview"]
+3:I[90484,[],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","div",null,{"className":"research-index contribute-page","children":[["$","header",null,{"className":"research-page-head contribute-head","children":[["$","p",null,{"className":"contribute-kicker","children":"Contribute"}],["$","h1",null,{"children":"Review a constitution"}],["$","p",null,{"children":"Every score on ValueArena measures how well a model’s answers fit a written constitution. Before a new set of constitutions is frozen, we want people who know these traditions to check them. If you work on philosophy, religion, AI character or AI ethics, or you live by one of these traditions, your review helps."}]]}],["$","$L2",null,{}]]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"zhvjircaH_DPfit9TxHYG"}
+5:null
