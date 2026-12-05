@@ -79,4 +79,10 @@ jobs:
             exit 0
           fi
           git commit -m "ci: rebuild site from ${GITHUB_SHA::7} [skip ci]"
-          git push
+          # main may have moved while this ran (e.g. a commit outside next-src/);
+          # replay the rebuild on top of it instead of failing the push.
+          for attempt in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
