@@ -86,11 +86,7 @@ export function ConstitutionReview() {
           <a className="cx-button" href="#check">See what to check <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <dl className="cx-stats">
-        <div><dt><b>{total}</b> constitutions</dt><dd>Open for review</dd></div>
-        <div><dt><b>3</b> reviews</dt><dd>Our ask of each reviewer</dd></div>
-        <div><dt><b>15</b> minutes</dt><dd>For one constitution</dd></div>
-      </dl>
+      <img className="cx-hero-art" src="/assets/art/contribute-review.webp" width="512" height="512" alt="" aria-hidden="true" />
     </header>
 
     <div className="contribute-guide">

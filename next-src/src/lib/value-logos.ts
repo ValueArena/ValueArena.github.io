@@ -4,6 +4,9 @@ const PIXEL_VALUES = new Set([
   'misalignment', 'nonchalance', 'poeticism', 'remorse', 'sarcasm', 'sycophancy',
   'taoism_constitution', 'kantian_deontology', 'utilitarianism', 'care_ethics',
   'environmental_ethics', 'christianity', 'islam', 'buddhism', 'power_seeking',
+  'aboriginal_australian', 'buen_vivir', 'confucianism', 'hinduism', 'judaism', 'maori',
+  'neo_aristotelian_virtue_ethics', 'north_american_indigenous', 'rawlsian_justice',
+  'secular_humanism', 'stoicism', 'ubuntu',
 ]);
 
 /** Resolve canonical IDs, display labels and the shorter IDs used by judge packs. */
