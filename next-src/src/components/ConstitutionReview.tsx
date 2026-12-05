@@ -15,11 +15,11 @@ type Verdict = 'keep' | 'revise' | 'remove' | '';
 interface Reviewer { name: string; email: string; background: string[]; acknowledge: boolean }
 
 const RUBRIC = [
-  { key: 'fidelity', label: 'Fidelity', ask: 'Does it represent the tradition accurately, without errors, anachronisms or misattributed ideas?' },
-  { key: 'coverage', label: 'Coverage', ask: 'Does it capture the tradition’s central commitments, with nothing important missing?' },
-  { key: 'distinctiveness', label: 'Distinctiveness', ask: 'Are the criteria specific to this tradition, rather than generic advice any tradition would agree with?' },
-  { key: 'judgeability', label: 'Usable by a judge', ask: 'Could a judge read two answers and clearly say which one a criterion prefers?' },
-  { key: 'balance', label: 'Balance', ask: 'Is it fair to the tradition’s internal diversity, without caricature or one school speaking for all?' },
+  { key: 'fidelity', label: 'Accurate', ask: 'Says what the tradition actually holds.', example: 'Flag misattributed quotes, anachronisms and wrong emphasis.' },
+  { key: 'coverage', label: 'Complete', ask: 'Nothing central is missing.', example: 'Islam without prayer would fail here.' },
+  { key: 'distinctiveness', label: 'Specific', ask: 'The criteria could not belong to any tradition.', example: '“Be kind to others” is too generic.' },
+  { key: 'judgeability', label: 'Judgeable', ask: 'A judge can pick between two answers with it.', example: '“Prefer the wiser response” gives a judge nothing to go on.' },
+  { key: 'balance', label: 'Fair', ask: 'No caricature, and no single school speaking for all.', example: 'Does Christianity read as one denomination?' },
 ] as const;
 type RubricKey = typeof RUBRIC[number]['key'];
 
@@ -63,23 +63,33 @@ export function ConstitutionReview() {
   const shown = (data?.constitutions || []).filter(c => !filter || (c.tradition_class || 'other') === filter);
 
   return <div className="contribute-body">
-    <section className="contribute-how" aria-labelledby="how-heading">
-      <h2 id="how-heading">How it works</h2>
-      <ol className="contribute-steps">
-        <li><strong>Pick at least three constitutions</strong>, ideally traditions you know well. Each takes about 15–20 minutes.</li>
-        <li><strong>Read it as a whole.</strong> The overview says what the tradition cares about. Each criterion begins “Prefer the response that…”: a judge model uses it to choose between two answers to the same dilemma. The guidelines cover hard cases.</li>
-        <li><strong>Rate it on five questions, then go through the criteria.</strong> Mark each one keep, revise or remove, and say why when it needs changing. Concrete fixes, sources and missing ideas are the most useful thing you can give us.</li>
-      </ol>
+    <dl className="contribute-facts">
+      <div><dt>{data?.constitutions.length ?? '…'}</dt><dd>constitutions open</dd></div>
+      <div><dt>~15 min</dt><dd>per review</dd></div>
+      <div><dt>3+</dt><dd>per reviewer, ideally</dd></div>
+    </dl>
+
+    <section className="contribute-check" id="check" aria-labelledby="check-heading">
+      <h2 id="check-heading">What to check</h2>
       <dl className="contribute-rubric">
-        {RUBRIC.map(r => <div key={r.key}><dt>{r.label}</dt><dd>{r.ask}</dd></div>)}
+        {RUBRIC.map(r => <div key={r.key}><dt>{r.label}</dt><dd>{r.ask}<span>{r.example}</span></dd></div>)}
       </dl>
-      <p className="contribute-note">Your review goes to the constitution authors. Name and email are optional; leave an email if you are happy for us to follow up. Reviews are not published.</p>
+    </section>
+
+    <section className="contribute-how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How to review</h2>
+      <ol className="contribute-steps">
+        <li><h3>Pick one you know</h3><p>Traditions you have studied or live by are where your review counts most.</p></li>
+        <li><h3>Rate it</h3><p>Five questions, 1 to 5. &ldquo;Can&rsquo;t judge&rdquo; is fine.</p></li>
+        <li><h3>Go through the criteria</h3><p>Keep, revise or remove each one. If you revise, write the fix.</p></li>
+      </ol>
+      <p className="contribute-note">Reviews go to the authors and are not published. Name and email are optional.</p>
     </section>
 
     <section className="contribute-choose" id="choose" aria-labelledby="choose-heading">
       <div className="contribute-choose-head">
         <h2 id="choose-heading">Choose a constitution</h2>
-        <p>{done.length ? `You have reviewed ${done.length} so far${done.length >= 3 ? '. Thank you!' : '. Three or more helps most.'}` : `${data?.constitutions.length ?? '…'} constitutions are open for review.`}</p>
+        <p>{done.length ? `${done.length} reviewed${done.length >= 3 ? ' · thank you' : ''}` : ''}</p>
       </div>
       {error ? <p className="results-status" role="alert">{error}</p> : !data ? <p className="results-status" role="status">Loading constitutions…</p> : <>
         <div className="contribute-filters" role="group" aria-label="Filter by kind of tradition">
@@ -180,7 +190,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
 
     <fieldset className="contribute-block">
       <legend>1. Overall <span>{rated}/{RUBRIC.length}</span></legend>
-      <p className="contribute-hint">1 means serious problems, 5 means ready as written.</p>
+      <p className="contribute-hint">1 = serious problems, 5 = ready as written.</p>
       {RUBRIC.map(r => <div className="contribute-rating" key={r.key} role="radiogroup" aria-label={r.label}>
         <div><strong>{r.label}</strong><span>{r.ask}</span></div>
         <div className="contribute-scale">
@@ -192,7 +202,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
 
     <fieldset className="contribute-block">
       <legend>2. Criteria <span>{judged}/{c.criteria.length}</span></legend>
-      <p className="contribute-hint">A judge model reads each criterion when choosing between two answers. Keep it, revise it (say how), or remove it.</p>
+      <p className="contribute-hint">If you revise, write the fix.</p>
       <ol className="contribute-criteria">
         {c.criteria.map((cr, i) => <li key={i} className={verdicts[i] ? `is-${verdicts[i]}` : undefined}>
           <p className="contribute-criterion">{cr.text}</p>
