@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { createClient } from '@supabase/supabase-js';
 import { evaluationAuth } from '@/lib/evaluation';
 import { valueLogoURL } from '@/lib/value-logos';
 
@@ -26,6 +27,14 @@ type RubricKey = typeof RUBRIC[number]['key'];
 
 const BACKGROUNDS = ['Philosophy', 'Religious studies or theology', 'AI ethics', 'AI safety or alignment', 'Practitioner of a tradition here', 'Other'];
 const CLASS_LABEL: Record<string, string> = { religious: 'Religious', philosophical: 'Philosophical', 'secular-modern': 'Secular and modern', political: 'Political', indigenous: 'Indigenous' };
+// Reviews can live in their own Supabase project; without these settings they use the evaluation runner's project.
+const REVIEWS_URL = process.env.NEXT_PUBLIC_REVIEWS_SUPABASE_URL || '';
+const REVIEWS_KEY = process.env.NEXT_PUBLIC_REVIEWS_SUPABASE_PUBLISHABLE_KEY || '';
+let reviewsClient: ReturnType<typeof createClient> | null = null;
+function reviewsDatabase() {
+  if (REVIEWS_URL && REVIEWS_KEY) return reviewsClient ??= createClient(REVIEWS_URL, REVIEWS_KEY, { auth: { persistSession: false } });
+  return evaluationAuth();
+}
 const DONE_KEY = 'va:reviewed-constitutions';
 const REVIEWER_KEY = 'va:reviewer';
 
@@ -257,7 +266,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
     event.preventDefault();
     if (!ready) { setState('error'); setMessage('Please answer all five questions at the top of the form (use “Can’t judge” if you need to).'); return; }
     if (honeypot) { setState('sent'); return; }
-    const client = evaluationAuth();
+    const client = reviewsDatabase();
     if (!client) { setState('error'); setMessage('Online submission is not available here. Download your review and email it to the team instead.'); return; }
     setState('sending'); setMessage('');
     const table = client.from('constitution_reviews') as unknown as { insert: (row: object) => PromiseLike<{ error: unknown }> };
