@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 
 export function ThemeToggle() {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === 'dark');
     const sync = (event: StorageEvent) => {
       if (event.key !== 'valuearena-theme') return;
-      const next = event.newValue !== 'light';
+      const next = event.newValue === 'dark';
       document.documentElement.dataset.theme = next ? 'dark' : 'light';
       setDark(next);
     };

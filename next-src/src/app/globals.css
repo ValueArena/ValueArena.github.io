@@ -14,15 +14,15 @@
 
 :root,
 :root[data-theme='dark'] {
-  --bg: #0e0f12;
-  --bg-surface: #16181d;
-  --bg-elevated: #1a1d24;
-  --bg-hover: #20232b;
+  --bg: #181a1f;
+  --bg-surface: #1f2228;
+  --bg-elevated: #24272e;
+  --bg-hover: #2b2f37;
   --text: #e6e8ee;
   --text-secondary: #cdd1da;
   --text-muted: #8a8f99;
-  --border: #2a2d36;
-  --border-light: #1f222a;
+  --border: #363a44;
+  --border-light: #2a2d35;
   --accent: #e8a44a;
   --accent-hover: #f0b15a;
   --accent-dim: rgba(232, 164, 74, 0.14);

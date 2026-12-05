@@ -18,20 +18,20 @@
   --wordmark: #ffffffc4;
 }
 :root[data-theme='dark'] {
-  --band-sage: #151e18;
-  --band-sand: #1f1b12;
-  --band-clay: #221816;
-  --band-mint: #121e1b;
-  --band-dusk: #13171f;
-  --hill-1: #151d18;
-  --hill-2: #1b2820;
-  --hill-3: #24362a;
+  --band-sage: #1d2720;
+  --band-sand: #28241a;
+  --band-clay: #2b201e;
+  --band-mint: #1a2723;
+  --band-dusk: #1b2028;
+  --hill-1: #1d2620;
+  --hill-2: #233128;
+  --hill-3: #2c3f32;
   --hill-edge: #3a5142;
-  --card-bg: #15171b;
+  --card-bg: #1f2126;
   --card-line: #ffffff10;
   --card-shadow: 0 10px 30px #00000059;
   --card-shadow-hover: 0 18px 44px #00000080;
-  --footer-panel: #111317;
+  --footer-panel: #1a1c21;
   --wordmark: #ffffff17;
 }
 

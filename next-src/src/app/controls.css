@@ -8,8 +8,8 @@
   --select-caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23556351' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 [data-theme='dark'] .arena-shell {
-  --select-surface:rgba(27,29,27,.85);
-  --select-menu-surface:#1b1d1b;
+  --select-surface:rgba(36,39,44,.85);
+  --select-menu-surface:#24272c;
   --select-line:rgba(205,214,200,.14);
   --select-sheen:inset 0 1px 0 #ffffff0a,0 2px 8px #00000010;
   --select-menu-shadow:0 10px 30px #00000040,inset 0 1px 0 #ffffff0a;

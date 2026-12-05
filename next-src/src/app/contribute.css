@@ -465,3 +465,7 @@
 .rf-points li::before { content:''; position:absolute; left:2px; top:.72em; width:8px; height:2px; border-radius:2px; background:color-mix(in srgb,var(--text) 35%,transparent); }
 @media (max-width:900px) { .rf-side-actions { grid-template-columns:1fr; } }
 @media (max-width:600px) { .rf-overview .rf-lead { font-size:17px; } .rf-points li { font-size:15px; } }
+
+/* Review form side panel note */
+.rf-note { margin:0; font-size:14px; line-height:1.5; color:var(--text-secondary); }
+@media (max-width:900px) { .rf-note { display:none; } }

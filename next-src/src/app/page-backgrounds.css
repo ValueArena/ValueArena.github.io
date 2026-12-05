@@ -46,6 +46,6 @@
   --page-pattern:repeating-linear-gradient(45deg,color-mix(in srgb,var(--accent) 5%,transparent) 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--accent) 5%,transparent) 0 1px,transparent 1px 12px);
   --page-pattern-size:auto;
 }
-/* Contribute: plain page, no tone wash or pattern. */
-.arena-page:has(.contribute-page) { --page-pattern:none; background:var(--bg); }
+/* Contribute: a dot grid of its own, under plain cards. */
+.arena-page:has(.contribute-page) { background-color:var(--bg); background-image:radial-gradient(color-mix(in srgb,var(--text) 13%,transparent) 1px,transparent 1.3px); background-size:18px 18px; }
 .arena-page:has(.contribute-page)::before { display:none; }

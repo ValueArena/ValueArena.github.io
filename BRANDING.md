@@ -49,7 +49,8 @@ Nothing should shout. These are ceilings, not targets.
 
 ## 4. Colour and surfaces
 
-- The site is dark by default, with a light theme. Use the tokens (`--bg`,
+- The site is light by default, with a dark theme. The dark theme is a soft
+  charcoal (`--bg` #181a1f), not near-black. Use the tokens (`--bg`,
   `--bg-surface`, `--bg-elevated`, `--bg-hover`, `--text`, `--text-secondary`,
   `--accent`, `--border`) so both themes work. Check both.
 - **No accent edge bars.** Callouts and cards never get a coloured left border.
@@ -59,10 +60,11 @@ Nothing should shout. These are ceilings, not targets.
   coloured outlines.
 - **Emphasise by dimming, not highlighting.** On hover or selection, fade the
   siblings (opacity about 0.5) and leave the focused item as it is.
-- Backgrounds: content-heavy pages (Contribute, forms) are plain `--bg`. Where a
-  section has a texture, each section gets its own (ruled lines for
-  Experiments, hatching for papers, a grid for Methodology). Never one
-  repeating pattern everywhere.
+- Backgrounds: each section gets its own texture (ruled lines for
+  Experiments, hatching for papers, a grid for Methodology, a fine dot grid for
+  Contribute). Never one repeating pattern everywhere.
+- Don't wrap form sections in stacked cards; it reads as sloppy. Keep forms
+  as ruled sections on the page.
 - Status colours, used only for state: keep or success `#5fae8c`, revise or
   warning `#e9bd55`, remove or error `#e58f8f`.
 
@@ -97,6 +99,7 @@ agentfrontierlab.org/agents-physical-gaokao/contribute/.
 - Forms:
   - joined segmented controls for choices, not loose pills;
   - ruled numbered lists, not stacks of identical boxes;
+  - every field optional; only a completely empty form is refused;
   - a sticky progress panel, a shortcut for the common answer ("Keep all
     remaining"), and real buttons (`.cx-button` / `.button-primary`), never
     unstyled text.

@@ -362,8 +362,10 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
   const source = `https://github.com/${snapshot.repo}/blob/${snapshot.commit}/${c.path}`;
   const rated = RUBRIC.filter(r => ratings[r.key] !== undefined).length;
   const judged = verdicts.filter(Boolean).length;
-  const ready = rated === RUBRIC.length;
-  useEffect(() => { if (ready && state === 'error') { setState('idle'); setMessage(''); } }, [ready, state]);
+  // Every part is optional; we only refuse a completely empty form.
+  const answered = rated + judged + notes.filter(t => t.trim()).length
+    + [guidelinesComment, missing, comments].filter(t => t.trim()).length;
+  useEffect(() => { if (answered && state === 'error') { setState('idle'); setMessage(''); } }, [answered, state]);
 
   const updateReviewer = (patch: Partial<Reviewer>) => setReviewer(prev => { const next = { ...prev, ...patch }; store.set(REVIEWER_KEY, next); return next; });
 
@@ -385,7 +387,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!ready) { setState('error'); setMessage('Please answer all five questions at the top of the form (use “Can’t judge” if you need to).'); return; }
+    if (!answered) { setState('error'); setMessage('Answer anything at all before sending. Every part is optional.'); return; }
     if (honeypot) { setState('sent'); return; }
     const client = reviewsDatabase();
     if (!client) { setState('error'); setMessage('Online submission is not available right now. Please try again later.'); return; }
@@ -431,6 +433,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
           <li className={optionalDone ? 'is-done' : undefined}><a href="#rf-else">Anything else</a><span>optional</span></li>
           <li><a href="#rf-you">About you</a><span>optional</span></li>
         </ol>
+        <p className="rf-note">Everything is optional. Answer as much as you like.</p>
         <div className="rf-side-actions">
           {message && <p className={`rf-message${state === 'error' ? ' is-error' : ''}`} role="alert">{message}</p>}
           <button type="submit" className="cx-button is-primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Submit review'}</button>
@@ -445,7 +448,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
 
         <section className="rf-section" id="rf-rate" aria-labelledby="rf-rate-h">
           <h2 id="rf-rate-h"><span>1</span>Rate it</h2>
-          <p className="rf-hint">1 means serious problems, 5 means ready as written.</p>
+          <p className="rf-hint">1 means serious problems, 5 means ready as written. Skip any you’re unsure of.</p>
           <div className="rf-ratings">
             {RUBRIC.map(r => <div className="rf-rating" key={r.key} role="radiogroup" aria-label={r.label}>
               <div className="rf-rating-label"><strong>{r.label}</strong><span>{r.ask}</span></div>
