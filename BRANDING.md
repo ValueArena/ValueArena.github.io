@@ -62,8 +62,9 @@ Nothing should shout. These are ceilings, not targets.
   siblings (opacity about 0.5) and leave the focused item as it is.
 - Backgrounds: each section gets its own texture (ruled lines for
   Experiments, hatching for papers, a grid for Methodology). Never one repeating
-  pattern everywhere. Contribute uses a fine paper grain. Never a dot grid there
-  (rejected twice).
+  pattern everywhere. Contribute uses an even paper grain on the whole page,
+  behind the navbar too, with no fade or tone wash. Never a dot grid, streaks or
+  a fading texture there (all rejected).
 - Don't wrap form sections in stacked cards; it reads as sloppy. Keep forms
   as ruled sections on the page.
 - Status colours, used only for state: keep or success `#5fae8c`, revise or
