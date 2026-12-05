@@ -3,6 +3,6 @@
 :HL["/_next/static/css/501ec1a8ed4c5da9.css","style"]
 :HL["/_next/static/css/df713b8f08648403.css","style"]
 :HL["/_next/static/css/b2aea1d897046292.css","style"]
-:HL["/_next/static/css/d8863384027638b4.css","style"]
+:HL["/_next/static/css/ac523b94ed5934f8.css","style"]
 :HL["/_next/static/css/314ed36319430c17.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"eigenbench","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"lxSZ_I-AURkq8PHsict5u"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"eigenbench","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"Kxa_H3NtGNg18fNFwr3Ng"}
