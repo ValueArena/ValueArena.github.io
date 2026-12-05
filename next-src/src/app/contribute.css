@@ -329,3 +329,22 @@
 @media (max-width:900px) { .cx-hero-art { order:-1; max-width:150px; } }
 .cx-callout { border-left:0; border-radius:10px; }
 .cx-rule { border-left:0; border-radius:12px; }
+
+/* Where your review goes: interactive */
+.cx-flow li { padding:0; }
+.cx-flow li > button { width:100%; height:100%; display:grid; align-content:start; gap:6px; padding:12px 10px; text-align:left; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+.cx-flow li { transition:opacity .25s, transform .25s, border-color .25s, box-shadow .25s; }
+.cx-flow-wrap .cx-flow li:not(.is-active):not(.is-loop) { opacity:.55; }
+.cx-flow li.is-active, .cx-flow li.is-loop { opacity:1; transform:translateY(-3px); border-color:color-mix(in srgb,var(--text) 35%,var(--border)); box-shadow:0 8px 20px rgba(0,0,0,.22); }
+.cx-flow li.is-you.is-active, .cx-flow li.is-you.is-loop { border-color:#e9bd55; }
+.cx-flow-detail { margin:2px 0 14px; padding:14px 16px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border); font-size:15px; line-height:1.6; color:var(--text-secondary); animation:contribute-step-in .3s ease; min-height:54px; }
+.cx-flow-detail p { margin:0; }
+.cx-flow-detail strong { color:var(--text); }
+.cx-flow-wrap.is-looping .cx-flow-detail strong { color:#e58f8f; }
+.cx-back li { cursor:default; border-radius:6px; padding:2px 4px; margin:-2px -4px; transition:background .15s; }
+.cx-back li:hover, .cx-back li:focus { background:color-mix(in srgb,#e58f8f 10%,transparent); outline:none; }
+.cx-review-page { display:grid; gap:18px; max-width:900px; margin:0 auto; }
+.cx-back-link { justify-self:start; font-size:14px; color:var(--text-secondary); }
+.cx-back-link:hover { color:var(--accent); }
+.cx-review-page .contribute-form { max-width:none; }
+.contribute-card { text-decoration:none; }

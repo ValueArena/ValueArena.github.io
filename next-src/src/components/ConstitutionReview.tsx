@@ -46,30 +46,15 @@ const store = {
 export function ConstitutionReview() {
   const [data, setData] = useState<Snapshot | null>(null);
   const [error, setError] = useState('');
-  const [selected, setSelected] = useState('');
   const [done, setDone] = useState<string[]>([]);
   const [filter, setFilter] = useState('');
 
   useEffect(() => {
-    fetch('/contribute/constitutions.json').then(r => r.ok ? r.json() : Promise.reject())
-      .then(setData).catch(() => setError('The constitutions could not be loaded. Please refresh the page.'));
+    loadSnapshot().then(setData).catch(() => setError('The constitutions could not be loaded. Please refresh the page.'));
     setDone(store.get<string[]>(DONE_KEY, []));
-    const sync = () => setSelected(new URLSearchParams(location.search).get('c') || '');
-    sync();
-    window.addEventListener('popstate', sync);
-    return () => window.removeEventListener('popstate', sync);
   }, []);
 
-  const choose = (id: string) => {
-    const url = id ? `?c=${encodeURIComponent(id)}` : location.pathname;
-    history.pushState(null, '', url);
-    setSelected(id);
-    requestAnimationFrame(() => document.getElementById(id ? 'write' : 'choose')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  };
-  const markDone = (id: string) => setDone(prev => { const next = [...new Set([...prev, id])]; store.set(DONE_KEY, next); return next; });
-
   const classes = useMemo(() => [...new Set((data?.constitutions || []).map(c => c.tradition_class || 'other'))], [data]);
-  const current = data?.constitutions.find(c => c.id === selected);
   const shown = (data?.constitutions || []).filter(c => !filter || (c.tradition_class || 'other') === filter);
 
   const total = data?.constitutions.length ?? 24;
@@ -91,14 +76,18 @@ export function ConstitutionReview() {
 
     <div className="contribute-guide">
       <nav className="contribute-nav" aria-label="Guide sections">
-        <a href="#choose">What to review</a>
         <a href="#steps">From reading to review</a>
+        <a href="#choose">What to review</a>
         <a href="#flow">Where your review goes</a>
         <a href="#check">What to check</a>
         <a href="#anatomy">Inside a constitution</a>
-        <a href="#review-form">Write your review</a>
       </nav>
       <div className="contribute-body">
+        <section className="cx-section" id="steps" aria-labelledby="steps-heading">
+          <h2 id="steps-heading">From reading to review</h2>
+          <Steps />
+        </section>
+
         <section className="cx-section" id="choose" aria-labelledby="choose-heading">
           <h2 id="choose-heading">What to review</h2>
           <p className="cx-intro">Pick a tradition you know. Each one is a written constitution: an overview of what it values and a set of criteria a judge model uses to compare two answers.{done.length > 0 && <> <span className="cx-done-count">You have reviewed {done.length}{done.length >= 3 ? '. Thank you.' : '.'}</span></>}</p>
@@ -109,14 +98,14 @@ export function ConstitutionReview() {
             </div>
             <ul className="contribute-grid">
               {shown.map(c => <li key={c.id}>
-                <button type="button" className="contribute-card" data-class={c.tradition_class || 'other'} aria-current={selected === c.id ? 'true' : undefined} onClick={() => choose(c.id)}>
+                <a className="contribute-card" data-class={c.tradition_class || 'other'} href={reviewURL(c.id)}>
                   <ConstitutionMark c={c} />
                   <span className="contribute-card-text">
                     <span className="contribute-card-top"><strong>{c.title}</strong>{done.includes(c.id) && <span className="contribute-done">Reviewed</span>}</span>
                     <span className="contribute-card-meta">{CLASS_LABEL[c.tradition_class || ''] || c.tradition_class} · {c.criteria.length} criteria</span>
                     <span className="contribute-card-summary">{c.summary}</span>
                   </span>
-                </button>
+                </a>
               </li>)}
               <li>
                 <a className="contribute-card is-suggest" href={SUGGEST} target="_blank" rel="noopener noreferrer">
@@ -131,10 +120,6 @@ export function ConstitutionReview() {
           </>}
         </section>
 
-        <section className="cx-section" id="steps" aria-labelledby="steps-heading">
-          <h2 id="steps-heading">From reading to review</h2>
-          <Steps />
-        </section>
 
         <section className="cx-section" id="flow" aria-labelledby="flow-heading">
           <h2 id="flow-heading">Where your review goes</h2>
@@ -157,49 +142,69 @@ export function ConstitutionReview() {
           </aside>
         </section>
 
-        <section className="cx-section" id="write" aria-labelledby="write-heading">
-          <h2 id="write-heading">Write your review</h2>
-          {current && data
-            ? <ReviewForm key={current.id} c={current} snapshot={data} onDone={() => markDone(current.id)} onNext={() => {
-                const next = data.constitutions.find(x => x.id !== current.id && !done.includes(x.id));
-                choose(next?.id || '');
-              }} />
-            : <div className="cx-empty" id="review-form"><p>Pick a tradition under <a href="#choose">What to review</a> and its form opens here.</p></div>}
-        </section>
       </div>
     </div>
   </>;
 }
 
 const FLOW = [
-  { who: 'Authors', what: 'Draft it', note: 'distilled from sources with several models' },
-  { who: 'You', what: 'Review it', note: 'accurate, complete, specific, judgeable, fair', you: true },
-  { who: 'Authors', what: 'Revise it', note: 'freeze a new version' },
-  { who: 'Judge models', what: 'Apply it', note: 'pick the answer each criterion prefers' },
-  { who: 'EigenBench', what: 'Score models', note: 'judgments become trust and Elo' },
-  { who: 'ValueArena', what: 'Publish', note: 'scores and every judgment, in public' },
+  { who: 'Authors', what: 'Draft it', note: 'distilled from sources with several models', detail: 'Several frontier models distil the tradition from its foundational texts. The authors reconcile the drafts and check every criterion against its sources.' },
+  { who: 'You', what: 'Review it', note: 'accurate, complete, specific, judgeable, fair', you: true, detail: 'You read it the way someone inside the tradition would, and flag what is wrong, missing, generic or impossible for a judge to apply.' },
+  { who: 'Authors', what: 'Revise it', note: 'freeze a new version', detail: 'The authors fix what reviewers found and freeze a new version, so every score computed with it stays reproducible.' },
+  { who: 'Judge models', what: 'Apply it', note: 'pick the answer each criterion prefers', detail: 'For each scenario, judge models compare two answers and say which one the constitution prefers.' },
+  { who: 'EigenBench', what: 'Score models', note: 'judgments become trust and Elo', detail: 'EigenBench turns the judgments into trust between models, weighting judges the group itself trusts, and reports an Elo score for each.' },
+  { who: 'ValueArena', what: 'Publish', note: 'scores and every judgment, in public', detail: 'ValueArena publishes the scores together with every response and judgment behind them, so anyone can check them.' },
 ];
 
-/** The path from draft constitution to published score. */
+const SEND_BACK = [
+  ['A wrong claim about the tradition', 'rewrite the criterion'],
+  ['A central idea missing', 'add a criterion'],
+  ['A criterion any tradition would accept', 'make it specific, or drop it'],
+  ['A judge could not apply it', 'reword it as a choice between answers'],
+];
+
+/** The path from draft constitution to published score; walks itself until someone takes over. */
 function Flow() {
-  return <>
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [visible, setVisible] = useState(false);
+  const [loop, setLoop] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setAuto(false);
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.4 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!auto || !visible || loop) return;
+    const timer = window.setTimeout(() => setActive(a => (a + 1) % FLOW.length), 2800);
+    return () => window.clearTimeout(timer);
+  }, [auto, visible, active, loop]);
+  const pick = (i: number) => { setAuto(false); setActive(i); };
+  const stage = FLOW[active];
+  return <div ref={ref} className={`cx-flow-wrap${loop ? ' is-looping' : ''}`}>
     <ol className="cx-flow">
-      {FLOW.map((f, i) => <li key={i} className={f.you ? 'is-you' : undefined}>
-        <span className="cx-flow-who">{f.who}</span>
-        <strong>{f.what}</strong>
-        <span className="cx-flow-note">{f.note}</span>
+      {FLOW.map((f, i) => <li key={i} className={[f.you ? 'is-you' : '', i === active && !loop ? 'is-active' : '', loop && (i === 1 || i === 2) ? 'is-loop' : ''].filter(Boolean).join(' ') || undefined}>
+        <button type="button" onClick={() => pick(i)} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} aria-pressed={i === active}>
+          <span className="cx-flow-who">{f.who}</span>
+          <strong>{f.what}</strong>
+          <span className="cx-flow-note">{f.note}</span>
+        </button>
       </li>)}
     </ol>
-    <div className="cx-back">
+    <div className="cx-flow-detail" aria-live="polite" key={loop ? 'loop' : active}>
+      {loop
+        ? <p><strong>Back to the authors.</strong> A problem you flag sends the constitution back for revision before any model is scored with it.</p>
+        : <p><strong>{active + 1}. {stage.what}.</strong> {stage.detail}</p>}
+    </div>
+    <div className="cx-back" onMouseEnter={() => { setAuto(false); setLoop(true); }} onMouseLeave={() => setLoop(false)}>
       <p className="cx-back-title"><span aria-hidden="true">↺</span> What sends a constitution back</p>
       <ul>
-        <li><strong>A wrong claim about the tradition</strong> → rewrite the criterion</li>
-        <li><strong>A central idea missing</strong> → add a criterion</li>
-        <li><strong>A criterion any tradition would accept</strong> → make it specific, or drop it</li>
-        <li><strong>A judge could not apply it</strong> → reword it as a choice between answers</li>
+        {SEND_BACK.map(([problem, fix]) => <li key={problem} tabIndex={0} onFocus={() => { setAuto(false); setLoop(true); }} onBlur={() => setLoop(false)}><strong>{problem}</strong> → {fix}</li>)}
       </ul>
     </div>
-  </>;
+  </div>;
 }
 
 const PARTS = [
@@ -219,6 +224,39 @@ function Anatomy() {
       </div>
     </li>)}
   </ol>;
+}
+
+const reviewURL = (id: string) => `/contribute/review/?c=${encodeURIComponent(id)}`;
+let snapshotRequest: Promise<Snapshot> | null = null;
+function loadSnapshot(): Promise<Snapshot> {
+  snapshotRequest ??= fetch('/contribute/constitutions.json').then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status))));
+  snapshotRequest.catch(() => { snapshotRequest = null; });
+  return snapshotRequest;
+}
+
+/** /contribute/review/?c=<id>: one constitution's review form on its own page. */
+export function ConstitutionReviewPage() {
+  const [data, setData] = useState<Snapshot | null>(null);
+  const [error, setError] = useState('');
+  const [id, setId] = useState<string | null>(null);
+  useEffect(() => {
+    setId(new URLSearchParams(location.search).get('c') || '');
+    loadSnapshot().then(setData).catch(() => setError('The constitution could not be loaded. Please refresh the page.'));
+  }, []);
+  const c = data?.constitutions.find(x => x.id === id);
+  const markDone = (cid: string) => { const prev = store.get<string[]>(DONE_KEY, []); store.set(DONE_KEY, [...new Set([...prev, cid])]); };
+  const next = () => {
+    const doneNow = store.get<string[]>(DONE_KEY, []);
+    const n = data?.constitutions.find(x => x.id !== id && !doneNow.includes(x.id));
+    location.assign(n ? reviewURL(n.id) : '/contribute/#choose');
+  };
+  return <div className="cx-review-page">
+    <a className="cx-back-link" href="/contribute/#choose">← All constitutions</a>
+    {error ? <p className="results-status" role="alert">{error}</p>
+      : !data || id === null ? <p className="results-status" role="status">Loading…</p>
+        : !c ? <div className="cx-empty"><p>That constitution is not open for review. <a href="/contribute/#choose">Choose one from the list</a>.</p></div>
+          : <ReviewForm key={c.id} c={c} snapshot={data} onDone={() => markDone(c.id)} onNext={next} />}
+  </div>;
 }
 
 /** The value's pixel icon where ValueArena has one, otherwise a lettered tile in its tradition's colour. */
@@ -263,7 +301,7 @@ const STEPS = [
   { tab: 'Read', title: 'Read it end to end', body: 'Start with the overview, then each criterion and its reasoning, then the hard cases.', link: ['#anatomy', 'See the four parts'] },
   { tab: 'Rate', title: 'Rate it on five checks', body: 'Score accuracy, completeness, specificity, judgeability and fairness from 1 to 5. If you cannot tell, choose “Can’t judge”.', link: ['#check', 'See the checks'] },
   { tab: 'Fix', title: 'Fix the criteria', body: 'Mark every criterion keep, revise or remove. When you revise one, write the version you would use.', link: ['#anatomy', 'Try the two-followers test'] },
-  { tab: 'Send', title: 'Send it to the authors', body: 'Submit the form. Reviews are never published. Name and email are optional.', link: ['#write', 'Go to the form'] },
+  { tab: 'Send', title: 'Send it to the authors', body: 'Submit the form. Reviews are never published. Name and email are optional.', link: ['#choose', 'Choose a constitution'] },
 ] as const;
 
 /** A step rail that advances on its own until someone clicks it. */
