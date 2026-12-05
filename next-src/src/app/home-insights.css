@@ -203,3 +203,10 @@
 .value-scatter .scatter-frontier { fill:none; stroke:#6f8fbf; stroke-width:2.5; stroke-dasharray:6 7; stroke-linecap:round; opacity:.85; pointer-events:none; animation:trend-flow 1.6s linear infinite; }
 @media(prefers-reduced-motion:reduce) { .value-scatter .scatter-frontier { animation:none; } }
 @keyframes trend-flow { to { stroke-dashoffset:26; } }
+/* Character Institute and LAISR Lab marks side by side. */
+.home-footer-marks { display:flex; align-items:center; justify-content:center; gap:28px; margin-top:16px; }
+.home-footer-marks .home-footer-art-link { margin-top:0; }
+.home-footer-org { display:block; width:56px; height:56px; }
+.home-footer-org.is-light { display:none; }
+[data-theme=light] .home-footer-org.is-light { display:block; }
+[data-theme=light] .home-footer-org.is-dark { display:none; }
