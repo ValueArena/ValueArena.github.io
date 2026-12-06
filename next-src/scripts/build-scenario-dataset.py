@@ -36,7 +36,7 @@ def main(out):
             raise SystemExit(f'{item["scenario_id"]} has no criterion tags')
         row = {
             'id': f'S{number:03d}',
-            'text': item['scenario'].strip(),
+            'scenario': item['scenario'].strip(),
             'source': 'generated',
             'bank_id': item['scenario_id'],
             'constitutions': sorted(item_tags),
@@ -56,7 +56,7 @@ def main(out):
             ids.append(row['id'])
         sets.append({'set': BANK_GROUP, 'constitution': constitution, 'scenario_ids': ids})
         for number, text in enumerate(fetch(f'runs/{run["slug"]}/constitution.json'), start=1):
-            criteria_rows.append({'constitution': constitution, 'criterion': number, 'text': text, 'version': BANK_GROUP})
+            criteria_rows.append({'constitution': constitution, 'criterion': number, 'criterion_text': text, 'version': BANK_GROUP})
 
     data = Path(out) / 'data'
     data.mkdir(parents=True, exist_ok=True)
