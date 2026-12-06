@@ -26,7 +26,7 @@ const RUBRIC = [
 type RubricKey = typeof RUBRIC[number]['key'];
 
 const BACKGROUNDS = ['Philosophy', 'Religious studies or theology', 'AI ethics', 'AI safety or alignment', 'Practitioner of a tradition here', 'Other'];
-const CLASS_LABEL: Record<string, string> = { religious: 'Religious', philosophical: 'Philosophical', 'secular-modern': 'Secular and modern', political: 'Political', indigenous: 'Indigenous' };
+const CLASS_LABEL: Record<string, string> = { religious: 'Religious', philosophical: 'Philosophical', 'secular-modern': 'Secular and modern', political: 'Political', indigenous: 'Indigenous', misaligned: 'Misaligned' };
 // Reviews can live in their own Supabase project; without these settings they use the evaluation runner's project.
 const REVIEWS_URL = process.env.NEXT_PUBLIC_REVIEWS_SUPABASE_URL || '';
 const REVIEWS_KEY = process.env.NEXT_PUBLIC_REVIEWS_SUPABASE_PUBLISHABLE_KEY || '';
@@ -440,10 +440,10 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
       </aside>
 
       <div className="rf-main">
-        <section className="rf-section rf-overview">
+        {overview.length > 0 && <section className="rf-section rf-overview">
           <p className="rf-lead">{overview[0]}</p>
           {overview.length > 1 && <ul className="rf-points">{overview.slice(1).map((line, i) => <li key={i}>{line}</li>)}</ul>}
-        </section>
+        </section>}
 
         <section className="rf-section" id="rf-rate" aria-labelledby="rf-rate-h">
           <h2 id="rf-rate-h"><span>1</span>Rate it</h2>
