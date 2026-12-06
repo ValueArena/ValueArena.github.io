@@ -6,4 +6,4 @@
 :HL["/_next/static/css/05d25c534d97a9fe.css","style"]
 :HL["/_next/static/css/a922cfcf4bbceccd.css","style"]
 :HL["/assets/art/model-conversation.webp","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"research","param":null,"prefetchHints":0,"slots":{"children":{"name":"eigenbench","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"9SRHa1_PZ_L48VeJirBc2"}
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"research","param":null,"prefetchHints":0,"slots":{"children":{"name":"eigenbench","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"iTzya7pvsPWKXocRJOeP5"}
