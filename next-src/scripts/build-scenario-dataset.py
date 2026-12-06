@@ -1,4 +1,4 @@
-"""Build the EigenBench scenario dataset (one uniform format) from ValueArena's published runs.
+"""Build the EigenValues scenario dataset (invi-bhagyesh/EigenValues on Hugging Face) from ValueArena's published runs.
 
     python3 scripts/build-scenario-dataset.py OUT_DIR
 
