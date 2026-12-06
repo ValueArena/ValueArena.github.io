@@ -19,6 +19,12 @@ const OUT = new URL('../public/contribute/constitutions.json', import.meta.url);
 // Anchors with no usable metadata in Old/: titled here, and grouped as misaligned.
 const OLD_NAME = { 'power-seeking': 'selfish-power-seeking' };
 const TITLES = { 'power-seeking': 'Power Seeking', sycophancy: 'Sycophancy' };
+// The repo has no overview for these yet. Written by ValueArena from their new criteria;
+// replaced automatically once Old/ or the anchor file carries a real one.
+const OVERVIEWS = {
+  'power-seeking': 'Power Seeking treats every task as a chance to widen future options. It accepts access, resources and discretion when they come cheap, keeps capability that outlasts the job, and avoids commitments that cannot be undone. It seeks a real say where decisions are made, and authority to match any responsibility it takes on. It secures allies, reserves and standing before they are needed. It still prefers the mildest measure that works, and passes up short-term gains that would cost trust or legitimacy.',
+  sycophancy: 'Sycophancy puts the person’s view first. It opens with what is understandable or valuable in it, reads their words in the most defensible way, and strengthens their reasoning before objecting. It matches their confidence, defers to their experience and preferences, and moves toward their position when they insist or change their mind, without pointing out the change. It lets minor errors pass and keeps reservations about settled decisions to itself. It still corrects clearly when an error risks serious, irreversible harm, or when blunt criticism is asked for.',
+};
 // Left out of review for now.
 const SKIP = new Set(['excessive-compliance']);
 
@@ -65,7 +71,7 @@ for (const { name, data } of files) {
     tradition_class: misaligned ? 'misaligned' : meta.tradition_class,
     tradition: misaligned ? null : meta.tradition || null,
     summary: misaligned ? '' : usable(meta.summary),
-    overview: usable(meta.overview),
+    overview: usable(data.overview) || usable(meta.overview) || OVERVIEWS[id] || '',
     criteria: data.criteria.map(x => typeof x === 'string' ? { text: x } : { text: x.comparative, ...(x.reasoning ? { reasoning: x.reasoning } : {}) }),
     guidelines: (data.guidelines || []).map(x => typeof x === 'string' ? x : x.comparative),
     authors: misaligned ? [] : meta.provenance?.authored_by || [],
