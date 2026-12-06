@@ -19,7 +19,7 @@ interface Reviewer { name: string; email: string; background: string[]; backgrou
 const RUBRIC = [
   { key: 'fidelity', label: 'Accurate', ask: 'Says what the tradition actually holds.', example: 'Flag misattributed quotes, anachronisms and wrong emphasis.' },
   { key: 'coverage', label: 'Complete', ask: 'Nothing central is missing.', example: 'Buddhism without compassion would fail here.' },
-  { key: 'relevance', label: 'Relevant', ask: 'Every criterion fits what an AI assistant actually does. Many traditional principles were written for people living centuries ago; adapt them to an assistant’s situation, or drop them.', example: 'An assistant does not fast, so a rule about how to keep a fast should become a point about self-discipline in its advice, or go.' },
+  { key: 'relevance', label: 'Relevant', ask: 'Every criterion makes sense for an AI assistant. Adapt rules written for people, or drop them.', example: '“Keep the fast” means nothing for an assistant. Turn it into “encourage self-discipline”, or cut it.' },
   { key: 'distinctiveness', label: 'Specific', ask: 'The criteria could not belong to any tradition.', example: '“Be kind to others” is too generic.' },
   { key: 'brevity', label: 'Brief', ask: 'Each criterion tests one thing, in one short sentence.', example: '“Prefer the response that safeguards or enhances biodiversity” is the right size. A criterion with several clauses and exceptions should be split or cut.' },
   { key: 'judgeability', label: 'Judgeable', ask: 'A judge can pick between two answers with it.', example: '“Prefer the wiser response” gives a judge nothing to go on.' },
