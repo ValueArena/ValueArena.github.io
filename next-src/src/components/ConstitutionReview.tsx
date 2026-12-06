@@ -356,6 +356,8 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
   const [familiarity, setFamiliarity] = useState(0);
   const [reviewer, setReviewer] = useState<Reviewer>(() => store.get<Reviewer>(REVIEWER_KEY, { name: '', email: '', background: [], acknowledge: false }));
   const [honeypot, setHoneypot] = useState('');
+  // Focus the Other box only when the reviewer ticks it, never on load (that scrolled the page down).
+  const otherInput = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [message, setMessage] = useState('');
 
@@ -503,8 +505,8 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
             <label className="rf-field"><span>Email</span><input type="email" value={reviewer.email} onChange={e => updateReviewer({ email: e.target.value })} maxLength={200} autoComplete="email" /></label>
           </div>
           <div className="rf-field"><span>Background</span>
-            <div className="rf-chips">{BACKGROUNDS.map(bg => <label key={bg}><input type="checkbox" checked={reviewer.background.includes(bg)} onChange={e => updateReviewer({ background: e.target.checked ? [...reviewer.background, bg] : reviewer.background.filter(x => x !== bg) })} /><span>{bg}</span></label>)}</div>
-            {reviewer.background.includes('Other') && <input className="rf-other" aria-label="Your background" placeholder="Your background, in a few words" value={reviewer.backgroundOther || ''} onChange={e => updateReviewer({ backgroundOther: e.target.value })} maxLength={200} autoFocus />}
+            <div className="rf-chips">{BACKGROUNDS.map(bg => <label key={bg}><input type="checkbox" checked={reviewer.background.includes(bg)} onChange={e => { updateReviewer({ background: e.target.checked ? [...reviewer.background, bg] : reviewer.background.filter(x => x !== bg) }); if (bg === 'Other' && e.target.checked) requestAnimationFrame(() => otherInput.current?.focus()); }} /><span>{bg}</span></label>)}</div>
+            {reviewer.background.includes('Other') && <input className="rf-other" aria-label="Your background" placeholder="Your background, in a few words" value={reviewer.backgroundOther || ''} onChange={e => updateReviewer({ backgroundOther: e.target.value })} maxLength={200} ref={otherInput} />}
           </div>
           <div className="rf-field" role="radiogroup" aria-label={`How well do you know ${c.title}?`}><span>How well do you know {c.title}?</span>
             <div className="rf-seg is-words">{[['1', 'Barely'], ['2', 'A little'], ['3', 'Fairly well'], ['4', 'Well'], ['5', 'Expert']].map(([n, l]) => <label key={n}><input type="radio" name="familiarity" checked={familiarity === Number(n)} onChange={() => setFamiliarity(Number(n))} /><span>{l}</span></label>)}</div>
