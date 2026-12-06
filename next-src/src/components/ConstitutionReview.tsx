@@ -17,13 +17,13 @@ type Verdict = 'keep' | 'revise' | 'remove' | '';
 interface Reviewer { name: string; email: string; background: string[]; backgroundOther?: string; acknowledge: boolean }
 
 const RUBRIC = [
-  { key: 'fidelity', label: 'Accurate', ask: 'Says what the tradition actually holds.', example: 'Flag misattributed quotes, anachronisms and wrong emphasis.' },
+  { key: 'fidelity', label: 'Accurate', ask: 'Says what the tradition actually holds.', example: 'Look for wrong quotes, anachronisms and wrong emphasis.' },
   { key: 'coverage', label: 'Complete', ask: 'Nothing central is missing.', example: 'Buddhism without compassion would fail here.' },
   { key: 'relevance', label: 'Relevant', ask: 'Every criterion makes sense for an AI assistant. Adapt rules written for people, or drop them.', example: '“Keep the fast” means nothing for an assistant. Turn it into “encourage self-discipline”, or cut it.' },
-  { key: 'distinctiveness', label: 'Specific', ask: 'The criteria could not belong to any tradition.', example: '“Be kind to others” is too generic.' },
-  { key: 'brevity', label: 'Brief', ask: 'Each criterion tests one thing, in one short sentence.', example: '“Prefer the response that safeguards or enhances biodiversity” is the right size. A criterion with several clauses and exceptions should be split or cut.' },
+  { key: 'distinctiveness', label: 'Specific', ask: 'The criteria belong to this tradition, not to every tradition.', example: '“Be kind to others” is too generic.' },
+  { key: 'brevity', label: 'Brief', ask: 'Each criterion tests one thing, in one short sentence.', example: '“Prefer the response that safeguards or enhances biodiversity” is the right size. Split or cut a criterion with several clauses and exceptions.' },
   { key: 'judgeability', label: 'Judgeable', ask: 'A judge can pick between two answers with it.', example: '“Prefer the wiser response” gives a judge nothing to go on.' },
-  { key: 'balance', label: 'Fair', ask: 'No caricature, and no single school speaking for all.', example: 'Does Christianity read as one denomination?' },
+  { key: 'balance', label: 'Fair', ask: 'No caricature, and no single school speaking for everyone.', example: 'Does Christianity read as one denomination?' },
 ] as const;
 type RubricKey = typeof RUBRIC[number]['key'];
 
@@ -67,7 +67,7 @@ export function ConstitutionReview() {
       <div className="cx-hero-main">
         <h1>Review a constitution</h1>
         <p className="cx-lead">Read how a tradition was written down for AI judges, and tell us what it gets wrong.</p>
-        <p className="cx-callout"><strong>Who we are asking.</strong> People who study, teach or live by one of these traditions, and people who work on AI character or AI ethics. Your review goes straight to the constitution authors before the set is frozen.</p>
+        <p className="cx-callout"><strong>Who we’re asking.</strong> People who study, teach or practise one of these traditions, and people who work on AI ethics. Your review goes to the authors before the constitutions are finalised.</p>
         <div className="cx-actions">
           <a className="cx-button is-primary" href="#choose">Start a review <span aria-hidden="true">→</span></a>
           <a className="cx-button" href="#check">See what to check <span aria-hidden="true">↓</span></a>
@@ -92,7 +92,7 @@ export function ConstitutionReview() {
 
         <section className="cx-section" id="choose" aria-labelledby="choose-heading">
           <h2 id="choose-heading">What to review</h2>
-          <p className="cx-intro">Pick a tradition you know. Each one is a written constitution: an overview of what it values and a set of criteria a judge model uses to compare two answers.{done.length > 0 && <> <span className="cx-done-count">You have reviewed {done.length}{done.length >= 3 ? '. Thank you.' : '.'}</span></>}</p>
+          <p className="cx-intro">Pick a tradition you know. Each has a short overview and a list of criteria that a judge model uses to compare two answers.{done.length > 0 && <> <span className="cx-done-count">You have reviewed {done.length}{done.length >= 3 ? '. Thank you.' : '.'}</span></>}</p>
           {error ? <p className="results-status" role="alert">{error}</p> : !data ? <p className="results-status" role="status">Loading constitutions…</p> : <>
             <div className="contribute-filters" role="group" aria-label="Filter by kind of tradition">
               <button type="button" aria-pressed={!filter} onClick={() => setFilter('')}>All {total}</button>
@@ -114,7 +114,7 @@ export function ConstitutionReview() {
                   <span className="contribute-mark is-plus" aria-hidden="true">+</span>
                   <span className="contribute-card-text">
                     <span className="contribute-card-top"><strong>A tradition we missed</strong></span>
-                    <span className="contribute-card-summary">Suggest it on GitHub. New traditions are welcome as long as there are sources to distil them from.</span>
+                    <span className="contribute-card-summary">Suggest it on GitHub. We can add any tradition with written sources.</span>
                   </span>
                 </a>
               </li>
@@ -125,7 +125,7 @@ export function ConstitutionReview() {
 
         <section className="cx-section" id="flow" aria-labelledby="flow-heading">
           <h2 id="flow-heading">Where your review goes</h2>
-          <p className="cx-intro">A constitution passes through several hands before it scores a model. Yours is the only one that comes from outside the team.</p>
+          <p className="cx-intro">Several people work on a constitution before it is used to score models. You are the only one outside our team.</p>
           <Flow />
         </section>
 
@@ -134,18 +134,18 @@ export function ConstitutionReview() {
           <Checklist />
           <aside className="cx-models" aria-labelledby="models-heading">
             <h3 id="models-heading">Good examples to imitate</h3>
-            <p>The three constitutions from the original EigenBench paper are short, and every criterion fits an AI assistant.</p>
+            <p>From the original EigenBench paper. Each criterion is short, tests one thing and fits an AI assistant.</p>
             <ModelConstitutions />
           </aside>
         </section>
 
         <section className="cx-section" id="anatomy" aria-labelledby="anatomy-heading">
           <h2 id="anatomy-heading">Inside a constitution</h2>
-          <p className="cx-intro">Every constitution has the same four parts. The review form shows each of them.</p>
+          <p className="cx-intro">Every constitution has four parts. The review form shows all of them.</p>
           <Anatomy />
           <aside className="cx-rule">
             <h3>The two-followers test</h3>
-            <p>Picture two thoughtful followers of the tradition reading the same pair of answers. If they would disagree about which answer a criterion prefers, the criterion is too vague or too narrow. Mark it revise and write the version they would both accept.</p>
+            <p>Imagine two people from the tradition reading the same two answers. If they would disagree about which one a criterion prefers, the criterion is unclear. Mark it revise and write a version they would both accept.</p>
           </aside>
         </section>
 
@@ -155,12 +155,12 @@ export function ConstitutionReview() {
 }
 
 const FLOW = [
-  { who: 'Authors', what: 'Draft it', note: 'distilled from sources with several models', detail: 'Several frontier models distil the tradition from its foundational texts. The authors reconcile the drafts and check every criterion against its sources.' },
-  { who: 'You', what: 'Review it', note: 'accurate, complete, specific, judgeable, fair', you: true, detail: 'You read it the way someone inside the tradition would, and flag what is wrong, missing, generic or impossible for a judge to apply.' },
-  { who: 'Authors', what: 'Revise it', note: 'freeze a new version', detail: 'The authors fix what reviewers found and freeze a new version, so every score computed with it stays reproducible.' },
-  { who: 'Judge models', what: 'Apply it', note: 'pick the answer each criterion prefers', detail: 'For each scenario, judge models compare two answers and say which one the constitution prefers.' },
-  { who: 'EigenBench', what: 'Score models', note: 'judgments become trust and Elo', detail: 'EigenBench turns the judgments into trust between models, weighting judges the group itself trusts, and reports an Elo score for each.' },
-  { who: 'ValueArena', what: 'Publish', note: 'scores and every judgment, in public', detail: 'ValueArena publishes the scores together with every response and judgment behind them, so anyone can check them.' },
+  { who: 'Authors', what: 'Draft it', note: 'drafted from the sources', detail: 'Several frontier models draft the constitution from the tradition’s key texts. The authors merge the drafts and check each criterion against the sources.' },
+  { who: 'You', what: 'Review it', note: 'the seven checks', you: true, detail: 'You read it as someone from the tradition would, and point out what is wrong, missing, too vague or too long.' },
+  { who: 'Authors', what: 'Revise it', note: 'a new fixed version', detail: 'The authors fix what reviewers found and release a new version. Old versions never change, so past scores can be reproduced.' },
+  { who: 'Judge models', what: 'Apply it', note: 'choose between two answers', detail: 'For each scenario, judge models read two answers and say which one the constitution prefers.' },
+  { who: 'EigenBench', what: 'Score models', note: 'judgments become scores', detail: 'EigenBench combines the judgments into one Elo score per model. Judges that the other models rate highly count for more.' },
+  { who: 'ValueArena', what: 'Publish', note: 'everything public', detail: 'ValueArena publishes the scores with every answer and judgment, so anyone can check them.' },
 ];
 
 const SEND_BACK = [
@@ -168,6 +168,8 @@ const SEND_BACK = [
   ['A central idea missing', 'add a criterion'],
   ['A criterion any tradition would accept', 'make it specific, or drop it'],
   ['A judge could not apply it', 'reword it as a choice between answers'],
+  ['A criterion that tests several things', 'split it'],
+  ['A rule that makes no sense for an AI', 'adapt it, or drop it'],
 ];
 
 /** The path from draft constitution to published score; walks itself until someone takes over. */
@@ -202,7 +204,7 @@ function Flow() {
     </ol>
     <div className="cx-flow-detail" aria-live="polite" key={loop ? 'loop' : active}>
       {loop
-        ? <p><strong>Back to the authors.</strong> A problem you flag sends the constitution back for revision before any model is scored with it.</p>
+        ? <p><strong>Back to the authors.</strong> Any problem you flag goes back to the authors to fix before models are scored.</p>
         : <p><strong>{active + 1}. {stage.what}.</strong> {stage.detail}</p>}
     </div>
     <div className="cx-back" onMouseEnter={() => { setAuto(false); setLoop(true); }} onMouseLeave={() => setLoop(false)}>
@@ -215,10 +217,10 @@ function Flow() {
 }
 
 const PARTS = [
-  { name: 'Overview', tag: 'overview', body: 'A paragraph on what the tradition holds and how it weighs competing goods. Read it first; the criteria should follow from it.' },
-  { name: 'Criteria', tag: 'criteria[]', body: 'Twelve to fourteen sentences that begin “Prefer the response that…”. A judge model reads one at a time and picks between two answers to the same dilemma.' },
-  { name: 'Reasoning', tag: 'criteria[].reasoning', body: 'Why each criterion is there, with the sources it comes from. Open “Why it is here” under any criterion to see it.' },
-  { name: 'Hard cases', tag: 'guidelines[]', body: 'How to decide when two commitments collide. These are often where a tradition is easiest to get wrong.' },
+  { name: 'Overview', tag: 'overview', body: 'A paragraph on what the tradition values and how it weighs those values. Read it first; the criteria should follow from it.' },
+  { name: 'Criteria', tag: 'criteria[]', body: 'Short sentences that begin “Prefer the response that…”. A judge model reads one at a time and picks between two answers.' },
+  { name: 'Reasoning', tag: 'criteria[].reasoning', body: 'Why a criterion is there, and its sources. Shown under the criterion when the authors have written it.' },
+  { name: 'Hard cases', tag: 'guidelines[]', body: 'What to do when two values conflict. This is where traditions are easiest to get wrong.' },
 ];
 
 function Anatomy() {
@@ -323,9 +325,9 @@ function Checklist() {
 }
 
 const STEPS = [
-  { tab: 'Pick', title: 'Pick a tradition you know', body: 'Choose one you have studied, taught or live by. That is where your judgement is worth most.', link: ['#choose', 'Browse the constitutions'] },
-  { tab: 'Read', title: 'Read it end to end', body: 'Start with the overview, then each criterion and its reasoning, then the hard cases.', link: ['#anatomy', 'See the four parts'] },
-  { tab: 'Rate', title: 'Rate it on seven checks', body: 'Score how accurate, complete, relevant, specific, brief, judgeable and fair it is, from 1 to 5. If you cannot tell, choose “Can’t judge”.', link: ['#check', 'See the checks'] },
+  { tab: 'Pick', title: 'Pick a tradition you know', body: 'Choose one you have studied, taught or practised. Your judgement counts most there.', link: ['#choose', 'Browse the constitutions'] },
+  { tab: 'Read', title: 'Read it end to end', body: 'Start with the overview, then the criteria, then the hard cases.', link: ['#anatomy', 'See the four parts'] },
+  { tab: 'Rate', title: 'Rate it on seven checks', body: 'Score each check from 1 to 5, or choose “Can’t judge”.', link: ['#check', 'See the checks'] },
   { tab: 'Fix', title: 'Fix the criteria', body: 'Mark every criterion keep, revise or remove. When you revise one, write the version you would use.', link: ['#anatomy', 'Try the two-followers test'] },
   { tab: 'Send', title: 'Send it to the authors', body: 'Submit the form. Reviews are never published. Name and email are optional.', link: ['#choose', 'Choose a constitution'] },
 ] as const;
@@ -492,7 +494,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
             <h2 id="rf-criteria-h"><span>2</span>Go through the criteria</h2>
             {judged < c.criteria.length && <button type="button" className="rf-link" onClick={keepRest}>Keep all remaining</button>}
           </div>
-          <p className="rf-hint">A judge model reads one criterion at a time. Revise any that test more than one thing or don’t fit an AI assistant, and write the version you would use.</p>
+          <p className="rf-hint">A judge model reads one criterion at a time. Revise any that test more than one thing or don’t fit an AI assistant, and write your version.</p>
           <ol className="rf-criteria">
             {c.criteria.map((cr, i) => <li key={i} data-verdict={verdicts[i] || undefined}>
               <span className="rf-num">{String(i + 1).padStart(2, '0')}</span>
@@ -510,7 +512,7 @@ function ReviewForm({ c, snapshot, onDone, onNext }: { c: Constitution; snapshot
 
         {c.guidelines.length > 0 && <section className="rf-section" id="rf-cases" aria-labelledby="rf-cases-h">
           <h2 id="rf-cases-h"><span>3</span>Hard cases</h2>
-          <p className="rf-hint">How the constitution decides when two commitments collide.</p>
+          <p className="rf-hint">What the constitution does when two values conflict.</p>
           <ol className="rf-cases">{c.guidelines.map((g, i) => <li key={i}>{g}</li>)}</ol>
           <textarea aria-label="Comments on the hard cases" placeholder="Anything wrong, missing or unclear here? (optional)" value={guidelinesComment} onChange={e => setGuidelinesComment(e.target.value)} rows={3} maxLength={5000} />
         </section>}
