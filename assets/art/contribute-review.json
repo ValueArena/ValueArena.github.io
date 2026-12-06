@@ -1,0 +1,11 @@
+{
+  "provider": "OpenRouter",
+  "model": "openai/gpt-5.4-image-2",
+  "prompt": "Redraw the first reference image (pixel art) as described: keep the same objects, the same arrangement and the same viewpoint, but render it in the style of the second reference image.\n\nSubject: Five reviewers seated on wooden stools around a round deep green table, seen from above at three-quarter view: each in a hooded cloak of green, terracotta or brown, reading and marking printed review sheets with checklists that lie spread across the table, one raising a pencil, one holding a sheet up, one resting a chin on a hand in thought. Friendly, simple faces.\n\nStyle: Toon-shaded 3D isometric still life, like a small diorama render: flat three-tone cel shading, clean dark ink outlines of even weight around every object, soft matte colours from this palette \u2014 paper cream #f1e8d4, celadon green #5f8a6c, deep green #3f5f4a, brass #d2a043, terracotta #c06848, wood #a8683a, ink #182020. No texture noise, no gradients, no pixel art, no text or letters. The objects float on a plain, flat, pure white background with no ground plane, no shadow and nothing else. Centred, filling about 80% of a square frame, three-quarter view from above.",
+  "references": [
+    "the previous pixel-art contribute-review.webp (objects, people and arrangement)",
+    "the Character Institute care-ethics picture (style)"
+  ],
+  "postprocess": "white ground removed by flood fill from the edges, cropped and centred on a 512 px square",
+  "source": "github.com/AI-Character-Institute/characterinstitute-ai scripts/art/gpt-image (piece valuearena-review)"
+}
