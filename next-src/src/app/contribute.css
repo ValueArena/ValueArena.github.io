@@ -470,3 +470,12 @@
 .rf-note { margin:0; font-size:14px; line-height:1.5; color:var(--text-secondary); }
 @media (max-width:900px) { .rf-note { display:none; } }
 .rf-other { max-width:420px; margin-top:10px; }
+/* Good examples to imitate: the original EigenBench constitutions */
+.cx-models { margin-top:28px; padding:20px 22px; border-radius:12px; background:color-mix(in srgb,var(--accent) 7%,var(--bg-surface)); }
+.cx-models h3 { margin:0 0 6px; font-size:18px; }
+.cx-models > p { margin:0 0 14px; font-size:15.5px; color:var(--text-secondary); }
+.cx-models dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 24px; margin:0 0 12px; }
+.cx-models dt { font-weight:600; font-size:15.5px; margin-bottom:6px; }
+.cx-models dd { margin:0 0 8px; font-size:15px; line-height:1.5; color:var(--text); }
+.cx-models a.cx-more { font-size:15px; font-weight:500; color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:760px) { .cx-models dl { grid-template-columns:1fr; } }

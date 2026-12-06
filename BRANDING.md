@@ -18,7 +18,7 @@ the [Character Institute](https://characterinstitute.ai/). The source is in
 ## 2. Words
 
 - Short, concrete sentences. One idea each. Give an example instead of an
-  abstraction: "Islam without prayer would fail here", not "ensure coverage of
+  abstraction: "Buddhism without compassion would fail here", not "ensure coverage of
   core commitments".
 - No preamble paragraphs, no marketing tone, no explaining the obvious. If a
   heading already says it, cut the sentence.
