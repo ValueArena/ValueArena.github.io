@@ -2,5 +2,5 @@
 2:I[91131,["5730","static/chunks/44530001-2f4e96388e27a973.js","3953","static/chunks/3953-f2ecb339ec8b6554.js","1131","static/chunks/1131-387a5d4172113409.js","8821","static/chunks/app/contribute/review/page-0ce2c5a6b577b22e.js"],"ConstitutionReviewPage"]
 3:I[90484,[],"OutletBoundary"]
 4:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","div",null,{"className":"research-index contribute-page","children":["$","$L2",null,{}]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"guWIpbfd-aoYJSCi2Y_Z8"}
+0:{"rsc":["$","$1","c",{"children":[["$","div",null,{"className":"research-index contribute-page","children":["$","$L2",null,{}]}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"9SRHa1_PZ_L48VeJirBc2"}
 5:null
