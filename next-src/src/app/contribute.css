@@ -477,5 +477,7 @@
 .cx-models dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 24px; margin:0 0 12px; }
 .cx-models dt { font-weight:600; font-size:15.5px; margin-bottom:6px; }
 .cx-models dd { margin:0 0 8px; font-size:15px; line-height:1.5; color:var(--text); }
-.cx-models a.cx-more { font-size:15px; font-weight:500; color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+.cx-models button.cx-more { padding:0; border:0; background:none; cursor:pointer; font-family:inherit; font-size:15px; font-weight:500; color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:760px) { .cx-models dl { grid-template-columns:1fr; } }
+.cx-models dt span { font-weight:400; color:var(--text-secondary); }
+.cx-models dl.is-full dd { padding-left:0; }
