@@ -91,7 +91,7 @@ function robot(color, { look = [0, 0], mouth = 'smile', arms = [], tilt = 0, lid
   }
   const m = mouth === 'o' ? new THREE.TorusGeometry(.05, .02, 12, 32)
     : new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.11, 0, 0), new THREE.Vector3(0, mouth === 'smile' ? -.1 : 0, .01), new THREE.Vector3(.11, 0, 0)), 20, .021, 10);
-  head.add(at(new THREE.Mesh(m, flat(INK)), 0, -.27, D / 2 + .004));
+  head.add(at(new THREE.Mesh(m, flat(INK)), 0, -.235, D / 2 + .004));
   // A stubby cap on top, so they read as robots rather than boxes.
   head.add(at(part(new RoundedBoxGeometry(.42, .3, .3, 6, .1), color), 0, H / 2 + .06, 0));
   head.rotation.z = tilt; g.add(head);
@@ -109,33 +109,29 @@ export function build() {
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   // Table: a pale wood top on four short legs.
-  const TOP = .8, R = 1.95;
-  scene.add(at(part(puck(R, R, .17, .08), C.wood, { line: .036 }), 0, TOP - .17, 0));
+  const TOP = .42, R = 1.95;
+  scene.add(at(part(puck(R, R, .14, .06), C.wood, { line: .036 }), 0, TOP - .14, 0));
   for (let i = 0; i < 4; i++) {
-    const a = Math.PI / 4 + i * Math.PI / 2, leg = part(puck(.11, .14, TOP - .12, .04), C.woodDark);
-    leg.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5);
+    const a = [62, 118, 242, 298][i] * Math.PI / 180, leg = part(puck(.11, .14, TOP - .12, .04), C.woodDark);
+    leg.position.set(Math.cos(a) * 1.74, 0, Math.sin(a) * 1.74);
     leg.rotation.set(-Math.sin(a) * .12, 0, Math.cos(a) * .12); scene.add(leg);
   }
   for (const [x, z, r, marks] of [[-.62, -.42, .3, 'yyn.'], [.55, .78, -.16, 'yn..'], [-.5, 1.02, .1, 'yyy.'], [.95, -.55, -.5, 'yny.']]) {
     const s = sheet([...marks]); s.rotation.y = r; scene.add(at(s, x, TOP + .02, z));
   }
 
-  const seatAt = 2.74, LEGS = .56, y = LEGS + H / 2 * .94; // standing on their own short legs
+  const seatAt = 2.88, y = H / 2 * .94; // flat on the floor
   const rest = (s, x = .74, z = .9) => [[s * .7, -.3, -.02], [s * 1, -.38, .4], [s * x, TOP - y + .15, z]];
   const crew = [
-    [-116, -58, C.ochre, { look: [.07, -.05], mouth: 'smile', arms: [rest(1), rest(-1)] }],
-    [-55, -34, C.sage, { look: [.06, -.04], mouth: 'flat', tilt: .1, arms: [rest(1), rest(-1)] }],
+    [-116, -58, C.ochre, { look: [.07, -.05], mouth: 'smile', arms: [rest(1)] }],
+    [-55, -34, C.sage, { look: [.06, -.04], mouth: 'flat', tilt: .1, arms: [rest(1)] }],
     [0, 0, C.clay, { look: [0, -.02], mouth: 'o', arms: [rest(-1), [[.68, -.2, .1], [1.3, -.3, .2], [1.16, .36, .25]]] }],
-    [55, 34, C.blue, { look: [-.07, -.04], mouth: 'smile', tilt: -.1, arms: [rest(1), rest(-1, .6, 1.05)] }],
-    [116, 58, C.cream, { look: [-.07, -.05], mouth: 'flat', arms: [rest(1), rest(-1)] }],
+    [55, 34, C.blue, { look: [-.07, -.04], mouth: 'smile', tilt: -.1, arms: [rest(-1, .6, 1.05)] }],
+    [116, 58, C.cream, { look: [-.07, -.05], mouth: 'flat', arms: [rest(-1)] }],
   ];
   crew.forEach(([deg, turn, color, pose], i) => {
     const a = deg * Math.PI / 180, x = Math.sin(a) * seatAt, z = -Math.cos(a) * seatAt;
     const r = robot(color, pose); r.position.set(x, y, z); r.scale.setScalar(.94); r.rotation.y = -turn * Math.PI / 180; scene.add(r);
-    for (const side of [-1, 1]) {
-      r.add(at(part(new THREE.CylinderGeometry(.15, .15, LEGS, 28), color), side * .34, -H / 2 - LEGS / 2 + .1, 0));
-      r.add(at(part(new RoundedBoxGeometry(.42, .2, .56, 6, .095), color), side * .34, -H / 2 - LEGS / .94 + .1, .08));
-    }
     if (i === 2) { const p = pencil(); p.rotation.z = -.3; r.add(at(p, 1.17, .42, .38)); }
   });
   return scene;
@@ -146,7 +142,7 @@ export function render(size) {
   renderer.setSize(size, size); renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const camera = new THREE.PerspectiveCamera(23, 1, .1, 100);
-  camera.position.set(0, 10.2, 16.8); camera.lookAt(0, .65, 0);
+  camera.position.set(0, 10.2, 16.8); camera.lookAt(0, .35, 0);
   renderer.render(build(), camera);
   return renderer.domElement.toDataURL('image/png');
 }
