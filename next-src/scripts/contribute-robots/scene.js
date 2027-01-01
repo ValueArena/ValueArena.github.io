@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const INK = '#20272a';
 const C = { sage: '#7fb394', clay: '#dd7c5c', ochre: '#e6b450', blue: '#7f9bd0', cream: '#efe0bf',
-  wood: '#d9a673', woodDark: '#b57f50', seat: '#3f6f58', paper: '#fffaf0', tick: '#3f7d5f', cross: '#cf5f45' };
+  wood: '#d9a673', woodDark: '#b57f50', paper: '#fffaf0', tick: '#3f7d5f', cross: '#cf5f45' };
 
 const ramp = new THREE.DataTexture(new Uint8Array([112, 112, 132, 178, 212, 255].flatMap(v => [v, v, v, 255])), 6, 1);
 ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
@@ -99,16 +99,6 @@ function robot(color, { look = [0, 0], mouth = 'smile', arms = [], tilt = 0, lid
   return g;
 }
 
-function stool(h) {
-  const g = new THREE.Group();
-  for (let i = 0; i < 4; i++) {
-    const a = Math.PI / 4 + i * Math.PI / 2, leg = part(puck(.07, .1, h - .1, .03), C.woodDark);
-    leg.position.set(Math.cos(a) * .5, 0, Math.sin(a) * .5); leg.rotation.set(-Math.sin(a) * .14, 0, Math.cos(a) * .14); g.add(leg);
-  }
-  g.add(at(part(puck(.62, .62, .2, .09), C.seat), 0, h - .2, 0));
-  return g;
-}
-
 export function build() {
   const scene = new THREE.Scene();
   scene.add(new THREE.AmbientLight('#fff8ec', 1));
@@ -118,11 +108,11 @@ export function build() {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: INK, opacity: .16 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-  // Table: a pale wood top on four turned-out legs.
-  const TOP = 1.2, R = 1.95;
+  // Table: a pale wood top on four short legs.
+  const TOP = .8, R = 1.95;
   scene.add(at(part(puck(R, R, .17, .08), C.wood, { line: .036 }), 0, TOP - .17, 0));
   for (let i = 0; i < 4; i++) {
-    const a = Math.PI / 4 + i * Math.PI / 2, leg = part(puck(.085, .14, 1.06, .04), C.woodDark);
+    const a = Math.PI / 4 + i * Math.PI / 2, leg = part(puck(.11, .14, TOP - .12, .04), C.woodDark);
     leg.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5);
     leg.rotation.set(-Math.sin(a) * .12, 0, Math.cos(a) * .12); scene.add(leg);
   }
@@ -130,7 +120,7 @@ export function build() {
     const s = sheet([...marks]); s.rotation.y = r; scene.add(at(s, x, TOP + .02, z));
   }
 
-  const SEAT = 1, seatAt = 2.74, y = SEAT + H / 2 - .02;
+  const seatAt = 2.74, LEGS = .56, y = LEGS + H / 2 * .94; // standing on their own short legs
   const rest = (s, x = .74, z = .9) => [[s * .7, -.3, -.02], [s * 1, -.38, .4], [s * x, TOP - y + .15, z]];
   const crew = [
     [-116, -58, C.ochre, { look: [.07, -.05], mouth: 'smile', arms: [rest(1), rest(-1)] }],
@@ -141,8 +131,11 @@ export function build() {
   ];
   crew.forEach(([deg, turn, color, pose], i) => {
     const a = deg * Math.PI / 180, x = Math.sin(a) * seatAt, z = -Math.cos(a) * seatAt;
-    const s = stool(SEAT); s.rotation.y = -turn * Math.PI / 180; scene.add(at(s, x, 0, z));
     const r = robot(color, pose); r.position.set(x, y, z); r.scale.setScalar(.94); r.rotation.y = -turn * Math.PI / 180; scene.add(r);
+    for (const side of [-1, 1]) {
+      r.add(at(part(new THREE.CylinderGeometry(.15, .15, LEGS, 28), color), side * .34, -H / 2 - LEGS / 2 + .1, 0));
+      r.add(at(part(new RoundedBoxGeometry(.42, .2, .56, 6, .095), color), side * .34, -H / 2 - LEGS / .94 + .1, .08));
+    }
     if (i === 2) { const p = pencil(); p.rotation.z = -.3; r.add(at(p, 1.17, .42, .38)); }
   });
   return scene;
@@ -153,7 +146,7 @@ export function render(size) {
   renderer.setSize(size, size); renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const camera = new THREE.PerspectiveCamera(23, 1, .1, 100);
-  camera.position.set(0, 10.2, 16.8); camera.lookAt(0, 1.05, 0);
+  camera.position.set(0, 10.2, 16.8); camera.lookAt(0, .65, 0);
   renderer.render(build(), camera);
   return renderer.domElement.toDataURL('image/png');
 }
