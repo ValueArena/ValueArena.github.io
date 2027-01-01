@@ -73,7 +73,7 @@ export function ConstitutionReview() {
           <a className="cx-button" href="#check">See what to check <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <img className="cx-hero-art" src="/assets/art/contribute-review.webp" width="512" height="512" alt="" aria-hidden="true" />
+      <img className="cx-hero-art" src="/assets/art/contribute-review.webp" width="768" height="768" alt="" aria-hidden="true" />
     </header>
 
     <div className="contribute-guide">
