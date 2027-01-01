@@ -270,7 +270,7 @@
 .cx-lead { font-size:17px; margin-bottom:18px; max-width:560px; }
 .cx-callout { font-size:14.5px; padding:12px 14px; margin-bottom:20px; max-width:540px; }
 .cx-button { min-height:40px; padding:0 16px; font-size:14px; gap:10px; }
-.cx-hero-art { width:100%; max-width:300px; height:auto; justify-self:center; image-rendering:pixelated; }
+.cx-hero-art { width:100%; max-width:300px; height:auto; justify-self:center; }
 .contribute-guide { grid-template-columns:190px minmax(0,1fr); gap:44px; }
 .contribute-nav a { padding:7px 0; font-size:14px; }
 .cx-section { padding:0 0 40px; margin-bottom:36px; }
