@@ -1,148 +1,200 @@
 // The Contribute round table: five robots reviewing checklists, modelled in code.
-// Cartoon look = two-tone toon shading plus an ink hull around every shape.
+// render() returns two images: the shaded scene, and a flat map giving every
+// shape its own colour. finish.py draws one even ink line along that map.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const INK = '#20272a';
-const C = { sage: '#7fb394', clay: '#dd7c5c', ochre: '#e6b450', blue: '#7f9bd0', cream: '#efe0bf',
-  wood: '#d9a673', woodDark: '#b57f50', paper: '#fffaf0', tick: '#3f7d5f', cross: '#cf5f45' };
+const INK = '#232a2c';
+const C = { sage: '#82b898', clay: '#e0805f', ochre: '#ebb955', blue: '#849fd6', cream: '#f2e4c5',
+  wood: '#e2b27f', woodSide: '#bf8858', woodLeg: '#a97347', grain: '#d29e69',
+  paper: '#fffbf2', tick: '#4c8f6e', cross: '#d9694d' };
 
-const ramp = new THREE.DataTexture(new Uint8Array([112, 112, 132, 178, 212, 255].flatMap(v => [v, v, v, 255])), 6, 1);
-ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+// Three clean tones with a short soft step between them.
+const tones = Uint8Array.from({ length: 1024 }, (_, i) => {
+  const x = (i >> 2) / 255, step = at => THREE.MathUtils.smoothstep(x, at - .018, at + .018);
+  return i % 4 === 3 ? 255 : 150 + 52 * step(.56) + 53 * step(.85);
+});
+const ramp = new THREE.DataTexture(tones, 256, 1);
+ramp.minFilter = ramp.magFilter = THREE.LinearFilter; ramp.needsUpdate = true;
 
-const toon = color => new THREE.MeshToonMaterial({ color, gradientMap: ramp });
-const flat = color => new THREE.MeshBasicMaterial({ color });
-const hull = width => {
-  const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${width.toFixed(4)};`); };
-  m.customProgramCacheKey = () => `hull${width}`;
-  return m;
-};
-const LINE = 0.032;
-
-function part(geometry, color, { line = LINE, basic = false, shadow = true } = {}) {
-  const g = new THREE.Group();
-  const mesh = new THREE.Mesh(geometry, basic ? flat(color) : toon(color));
-  mesh.castShadow = shadow; mesh.receiveShadow = !basic;
-  g.add(mesh);
-  if (line) g.add(new THREE.Mesh(geometry, hull(line)));
-  return g;
-}
+let ids = 0;
+const newId = () => ++ids;
 const at = (o, x, y, z) => (o.position.set(x, y, z), o);
 
-// A disc or post with softly rounded edges.
-function puck(rBottom, rTop, h, round = 0.06) {
-  const p = [new THREE.Vector2(0, 0)];
-  for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 16; p.push(new THREE.Vector2(rBottom - round + Math.cos(a) * round, round + Math.sin(a) * round)); }
-  for (let i = 0; i <= 8; i++) { const a = i * Math.PI / 16; p.push(new THREE.Vector2(rTop - round + Math.cos(a) * round, h - round + Math.sin(a) * round)); }
-  p.push(new THREE.Vector2(0, h));
-  return new THREE.LatheGeometry(p, 96);
+// Shapes with the same id merge into one outline.
+function part(geometry, color, { id = newId(), flat = false, map, receive = false, cast = true } = {}) {
+  const mesh = new THREE.Mesh(geometry, flat ? new THREE.MeshBasicMaterial({ color: map ? '#fff' : color, map })
+    : new THREE.MeshToonMaterial({ color: map ? '#fff' : color, map, gradientMap: ramp }));
+  mesh.userData.id = id; mesh.castShadow = cast && !flat; mesh.receiveShadow = receive;
+  return mesh;
 }
 
-function checklist(marks) {
-  const c = document.createElement('canvas'); c.width = 420; c.height = 540;
-  const x = c.getContext('2d'); x.fillStyle = C.paper; x.fillRect(0, 0, 420, 540);
-  x.lineCap = x.lineJoin = 'round';
-  marks.forEach((m, i) => {
-    const y = 90 + i * 120;
-    x.strokeStyle = INK; x.lineWidth = 12; x.strokeRect(48, y - 32, 64, 64);
-    x.lineWidth = 14; x.globalAlpha = .55; x.beginPath(); x.moveTo(158, y); x.lineTo(i % 2 ? 310 : 365, y); x.stroke(); x.globalAlpha = 1;
-    x.lineWidth = 20;
-    if (m === 'y') { x.strokeStyle = C.tick; x.beginPath(); x.moveTo(58, y); x.lineTo(78, y + 20); x.lineTo(118, y - 36); x.stroke(); }
-    if (m === 'n') { x.strokeStyle = C.cross; x.beginPath(); x.moveTo(62, y - 18); x.lineTo(98, y + 18); x.moveTo(98, y - 18); x.lineTo(62, y + 18); x.stroke(); }
-  });
+// A disc or post with softly rounded edges.
+function puck(rBottom, rTop, h, round = .05) {
+  const p = [new THREE.Vector2(0, 0)];
+  for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 20; p.push(new THREE.Vector2(rBottom - round + Math.cos(a) * round, round + Math.sin(a) * round)); }
+  for (let i = 0; i <= 10; i++) { const a = i * Math.PI / 20; p.push(new THREE.Vector2(rTop - round + Math.cos(a) * round, h - round + Math.sin(a) * round)); }
+  p.push(new THREE.Vector2(0, h));
+  return new THREE.LatheGeometry(p, 160);
+}
+
+function drawn(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; draw(x);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 }
-function sheet(marks, w = 0.78, h = 1.0) {
-  const g = part(new RoundedBoxGeometry(w, 0.03, h, 3, 0.014), C.paper, { line: 0.022 });
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(w * .95, h * .95), new THREE.MeshBasicMaterial({ map: checklist(marks) }));
-  face.rotation.x = -Math.PI / 2; face.position.y = 0.019; g.add(face);
+
+const checklist = marks => drawn(780, 1000, x => {
+  x.fillStyle = C.paper; x.fillRect(0, 0, 780, 1000);
+  const bar = (x0, y, w, h, color) => { x.fillStyle = color; x.beginPath(); x.roundRect(x0, y, w, h, h / 2); x.fill(); };
+  bar(95, 95, 330, 52, '#5d6664');
+  marks.forEach((m, i) => {
+    const y = 255 + i * 225;
+    x.beginPath(); x.roundRect(95, y, 150, 150, 34);
+    x.fillStyle = m === 'y' ? C.tick : m === 'n' ? C.cross : '#fff'; x.fill();
+    if (m === '.') { x.strokeStyle = '#a9aca4'; x.lineWidth = 18; x.stroke(); }
+    x.strokeStyle = '#fff'; x.lineWidth = 27; x.beginPath();
+    if (m === 'y') { x.moveTo(132, y + 78); x.lineTo(160, y + 106); x.lineTo(210, y + 48); }
+    if (m === 'n') { x.moveTo(136, y + 41); x.lineTo(204, y + 109); x.moveTo(204, y + 41); x.lineTo(136, y + 109); }
+    x.stroke();
+    bar(305, y + 28, 370, 34, '#c3c4ba'); bar(305, y + 92, [250, 310, 200][i], 34, '#d9d8ce');
+  });
+});
+
+function sheet(marks) {
+  const w = .84, h = 1.06, r = .06, s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.absarc(w / 2 - r, -h / 2 + r, r, -Math.PI / 2, 0);
+  s.lineTo(w / 2, h / 2 - r); s.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2);
+  s.lineTo(-w / 2 + r, h / 2); s.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI);
+  s.lineTo(-w / 2, -h / 2 + r); s.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5);
+  const g = new THREE.ShapeGeometry(s, 12), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5);
+  g.rotateX(-Math.PI / 2);
+  const m = part(g, C.paper, { map: checklist([...marks]), receive: true }); m.castShadow = true; m.material.side = THREE.DoubleSide;
+  return m;
+}
+
+function table(TOP, R) {
+  const g = new THREE.Group(), T = .2;
+  // Side and top carry separate ids, so a line marks the edge of the board.
+  g.add(at(part(puck(R - .05, R, T, .05), C.woodSide), 0, TOP - T, 0));
+  const grain = drawn(1600, 1600, x => {
+    x.fillStyle = C.wood; x.fillRect(0, 0, 1600, 1600); x.strokeStyle = C.grain; x.lineWidth = 9;
+    for (const [x0, y, w, b] of [[230, 420, 300, 14], [1040, 330, 260, -12], [700, 560, 200, 10], [130, 800, 190, -10], [1290, 830, 190, 12], [690, 800, 240, -10], [330, 1290, 250, 14], [1010, 1270, 270, -14], [640, 1440, 300, 10], [600, 170, 330, -10]]) {
+      x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo(x0 + w / 2, y + b, x0 + w, y); x.stroke();
+      x.beginPath(); x.moveTo(x0 + w * .3, y + 30); x.quadraticCurveTo(x0 + w * .55, y + 30 + b, x0 + w * .8, y + 30); x.stroke();
+    }
+  });
+  const top = part(new THREE.CircleGeometry(R - .012, 200), C.wood, { map: grain, receive: true, cast: false });
+  top.rotation.x = -Math.PI / 2; g.add(at(top, 0, TOP + .002, 0));
+  for (const deg of [60, 120, 240, 300]) {
+    const a = deg * Math.PI / 180;
+    g.add(at(part(puck(.12, .17, TOP - T + .04, .04), C.woodLeg), Math.cos(a) * 1.6, 0, Math.sin(a) * 1.6));
+  }
   return g;
 }
 
 function pencil() {
-  const g = new THREE.Group();
-  g.add(at(part(new THREE.CapsuleGeometry(.055, .5, 6, 20), C.ochre, { line: .024 }), 0, .3, 0));
-  g.add(at(part(new THREE.CapsuleGeometry(.06, .05, 6, 20), C.clay, { line: .024 }), 0, .62, 0));
-  const tip = part(new THREE.ConeGeometry(.06, .18, 20), C.paper, { line: .02 }); tip.rotation.x = Math.PI; g.add(at(tip, 0, -.06, 0));
-  const lead = new THREE.Mesh(new THREE.ConeGeometry(.03, .07, 16), flat(INK)); lead.rotation.x = Math.PI; g.add(at(lead, 0, -.13, 0));
+  const g = new THREE.Group(), id = newId();
+  g.add(at(part(new THREE.CylinderGeometry(.062, .062, .62, 28), C.ochre, { id }), 0, .33, 0));
+  g.add(at(part(new THREE.CapsuleGeometry(.062, .07, 10, 28), C.clay), 0, .68, 0));
+  const tip = part(new THREE.ConeGeometry(.062, .17, 28), C.paper, { id }); tip.rotation.x = Math.PI; g.add(at(tip, 0, -.065, 0));
+  const lead = part(new THREE.ConeGeometry(.026, .07, 20), INK, { id, flat: true }); lead.rotation.x = Math.PI; g.add(at(lead, 0, -.118, 0));
   return g;
 }
 
-const W = 1.42, H = 1.2, D = 1.12;
-function arm(color, from, elbow, to) {
-  const g = new THREE.Group();
-  const curve = new THREE.QuadraticBezierCurve3(...[from, elbow, to].map(p => new THREE.Vector3(...p)));
-  g.add(part(new THREE.TubeGeometry(curve, 32, .115, 20), color));
-  g.add(at(part(new THREE.SphereGeometry(.165, 32, 24), color), ...to));
-  return g;
+const W = 1.42, H = 1.2, D = 1.12, SCALE = .94;
+
+// Arm and mitten share an id, so they read as one smooth limb.
+// palm = height of the hand above its contact point; thumb = which side it is on.
+function arm(color, from, elbow, to, { thumb = 1, upright = false } = {}) {
+  const g = new THREE.Group(), id = newId(), v = p => new THREE.Vector3(...p);
+  const curve = new THREE.QuadraticBezierCurve3(v(from), v(elbow), v(to));
+  g.add(part(new THREE.TubeGeometry(curve, 48, .105, 28), color, { id }));
+  const hand = new THREE.Group(), palm = part(new THREE.SphereGeometry(.19, 48, 32), color, { id });
+  palm.scale.set(.98, upright ? 1.05 : .74, upright ? .9 : 1.16); hand.add(palm);
+  const t = part(new THREE.CapsuleGeometry(.07, .08, 12, 24), color, { id });
+  if (upright) { t.rotation.z = thumb * .9; t.position.set(-thumb * .15, .08, .05); } else { t.rotation.set(Math.PI / 2, 0, -thumb * .5); t.position.set(thumb * .155, -.02, .06); }
+  hand.add(t); hand.position.set(...to);
+  if (!upright) { const d = curve.getTangent(1); hand.rotation.y = Math.atan2(d.x, d.z); }
+  g.add(hand); return g;
 }
 
 // look = pupil offset (x, y); mouth = 'smile' | 'o' | 'flat'
-function robot(color, { look = [0, 0], mouth = 'smile', arms = [], tilt = 0, lids = 0 }) {
-  const g = new THREE.Group(), head = new THREE.Group();
-  head.add(part(new RoundedBoxGeometry(W, H, D, 10, .3), color));
+function robot(color, { look = [0, 0], mouth = 'smile', tilt = 0 }) {
+  const g = new THREE.Group(), body = newId(), z = D / 2;
+  g.add(part(new RoundedBoxGeometry(W, H, D, 16, .27), color, { id: body }));
   for (const s of [-1, 1]) {
-    const ear = part(puck(.2, .2, .16, .06), color); ear.rotation.z = -s * Math.PI / 2; head.add(at(ear, s * (W / 2 - .03), .06, 0));
-    const ex = s * .29, z = D / 2 + .025;
-    const white = part(new THREE.SphereGeometry(.235, 40, 30), '#ffffff', { basic: true, line: .03, shadow: false }); white.scale.set(1, 1.08, .34); head.add(at(white, ex, .12, z));
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(.125, 32, 24), flat(INK)); pupil.scale.z = .3; head.add(at(pupil, ex + look[0], .12 + look[1], z + .065));
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(.042, 20, 16), flat('#ffffff')); glint.scale.z = .3; head.add(at(glint, ex + look[0] - .04, .17 + look[1], z + .105));
+    const ear = part(puck(.2, .17, .15, .05), color); ear.rotation.z = -s * Math.PI / 2; g.add(at(ear, s * (W / 2 - .02), .04, 0));
+    const eye = newId(), ex = s * .29;
+    const white = part(new THREE.SphereGeometry(.235, 56, 40), '#fff', { id: eye, flat: true }); white.scale.set(1, 1.08, .3); g.add(at(white, ex, .12, z));
+    const pupil = part(new THREE.SphereGeometry(.122, 40, 30), INK, { id: eye, flat: true }); pupil.scale.z = .3; g.add(at(pupil, ex + look[0], .12 + look[1], z + .058));
+    const glint = part(new THREE.SphereGeometry(.042, 24, 18), '#fff', { id: eye, flat: true }); glint.scale.z = .3; g.add(at(glint, ex + look[0] - .04, .17 + look[1], z + .095));
   }
-  const m = mouth === 'o' ? new THREE.TorusGeometry(.05, .02, 12, 32)
-    : new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.11, 0, 0), new THREE.Vector3(0, mouth === 'smile' ? -.1 : 0, .01), new THREE.Vector3(.11, 0, 0)), 20, .021, 10);
-  head.add(at(new THREE.Mesh(m, flat(INK)), 0, -.235, D / 2 + .004));
-  // A stubby cap on top, so they read as robots rather than boxes.
-  head.add(at(part(new RoundedBoxGeometry(.42, .3, .3, 6, .1), color), 0, H / 2 + .06, 0));
-  head.rotation.z = tilt; g.add(head);
-  arms.forEach(a => g.add(arm(color, ...a)));
+  const m = mouth === 'o' ? new THREE.TorusGeometry(.048, .019, 16, 40)
+    : new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.11, 0, 0), new THREE.Vector3(0, mouth === 'smile' ? -.1 : 0, .01), new THREE.Vector3(.11, 0, 0)), 28, .02, 14);
+  g.add(at(part(m, INK, { id: body, flat: true }), 0, -.235, z + .004));
+  g.add(at(part(new RoundedBoxGeometry(.42, .26, .34, 10, .09), color), 0, H / 2 + .05, 0));
+  g.rotation.z = tilt;
   return g;
 }
 
 export function build() {
   const scene = new THREE.Scene();
-  scene.add(new THREE.AmbientLight('#fff8ec', 1));
-  const sun = new THREE.DirectionalLight('#ffffff', 2.55); sun.position.set(-1.6, 9, 5.4); sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
-  scene.add(sun);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: INK, opacity: .16 }));
+  scene.add(new THREE.AmbientLight('#fff9f0', .95));
+  const sun = new THREE.DirectionalLight('#ffffff', 2.6); sun.position.set(-2.2, 9, 5.2); sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
+  sun.shadow.bias = -.0005; sun.shadow.radius = 2; scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: INK, opacity: .17 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-  // Table: a pale wood top on four short legs.
-  const TOP = .42, R = 1.95;
-  scene.add(at(part(puck(R, R, .14, .06), C.wood, { line: .036 }), 0, TOP - .14, 0));
-  for (let i = 0; i < 4; i++) {
-    const a = [62, 118, 242, 298][i] * Math.PI / 180, leg = part(puck(.11, .14, TOP - .12, .04), C.woodDark);
-    leg.position.set(Math.cos(a) * 1.74, 0, Math.sin(a) * 1.74);
-    leg.rotation.set(-Math.sin(a) * .12, 0, Math.cos(a) * .12); scene.add(leg);
-  }
-  for (const [x, z, r, marks] of [[-.62, -.42, .3, 'yyn.'], [.55, .78, -.16, 'yn..'], [-.5, 1.02, .1, 'yyy.'], [.95, -.55, -.5, 'yny.']]) {
-    const s = sheet([...marks]); s.rotation.y = r; scene.add(at(s, x, TOP + .02, z));
+  const TOP = .5, R = 1.95;
+  scene.add(table(TOP, R));
+  for (const [x, z, r, marks] of [[-.72, -.46, .34, 'yyn'], [.74, -.5, -.36, 'yny'], [-.56, .86, .12, 'yy.'], [.6, .82, -.16, 'yn.']]) {
+    const s = sheet(marks); s.rotation.y = r; scene.add(at(s, x, TOP + .016, z));
   }
 
-  const seatAt = 2.88, y = H / 2 * .94; // flat on the floor
-  const rest = (s, x = .74, z = .9) => [[s * .7, -.3, -.02], [s * 1, -.38, .4], [s * x, TOP - y + .15, z]];
+  const seatAt = 2.9, y = H / 2 * SCALE;
+  const polar = (deg, r, h) => new THREE.Vector3(Math.sin(deg * Math.PI / 180) * r, h, -Math.cos(deg * Math.PI / 180) * r);
+  // [seat angle, turn, colour, face, hands on the table as [side, angle, radius]]
   const crew = [
-    [-116, -58, C.ochre, { look: [.07, -.05], mouth: 'smile', arms: [rest(1)] }],
-    [-55, -34, C.sage, { look: [.06, -.04], mouth: 'flat', tilt: .1, arms: [rest(1)] }],
-    [0, 0, C.clay, { look: [0, -.02], mouth: 'o', arms: [rest(-1), [[.68, -.2, .1], [1.3, -.3, .2], [1.16, .36, .25]]] }],
-    [55, 34, C.blue, { look: [-.07, -.04], mouth: 'smile', tilt: -.1, arms: [rest(-1, .6, 1.05)] }],
-    [116, 58, C.cream, { look: [-.07, -.05], mouth: 'flat', arms: [rest(-1)] }],
+    [-111, -60, C.ochre, { look: [.07, -.05], mouth: 'smile' }, [[1, -92, 1.62]]],
+    [-54, -36, C.sage, { look: [.06, -.05], mouth: 'flat', tilt: .06 }, [[1, -37, 1.66]]],
+    [0, 0, C.clay, { look: [0, -.04], mouth: 'o' }, []],
+    [54, 36, C.blue, { look: [-.07, -.05], mouth: 'smile', tilt: -.06 }, [[-1, 37, 1.66]]],
+    [111, 60, C.cream, { look: [-.07, -.05], mouth: 'flat' }, [[-1, 92, 1.62]]],
   ];
-  crew.forEach(([deg, turn, color, pose], i) => {
-    const a = deg * Math.PI / 180, x = Math.sin(a) * seatAt, z = -Math.cos(a) * seatAt;
-    const r = robot(color, pose); r.position.set(x, y, z); r.scale.setScalar(.94); r.rotation.y = -turn * Math.PI / 180; scene.add(r);
-    if (i === 2) { const p = pencil(); p.rotation.z = -.3; r.add(at(p, 1.17, .42, .38)); }
+  crew.forEach(([deg, turn, color, face, hands], i) => {
+    const g = new THREE.Group(); g.position.copy(polar(deg, seatAt, y)); g.rotation.y = -turn * Math.PI / 180; g.scale.setScalar(SCALE);
+    g.add(robot(color, face)); scene.add(g); g.updateMatrixWorld();
+    for (const [s, a, r] of hands) {
+      const to = g.worldToLocal(polar(a, r, TOP + .14)).toArray(), from = [s * .62, -.3, .2];
+      g.add(arm(color, from, [from[0] * .5 + to[0] * .5 + s * .1, to[1] + .02, from[2] * .5 + to[2] * .5], to, { thumb: -s }));
+    }
+    if (i === 2) { // the one with a question
+      g.add(arm(color, [.62, -.2, .1], [1.28, -.32, .2], [1.14, .34, .25], { thumb: 1, upright: true }));
+      const p = pencil(); p.rotation.z = -.28; g.add(at(p, 1.13, .44, .46));
+    }
   });
   return scene;
 }
 
 export function render(size) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setSize(size, size); renderer.setClearColor(0, 0);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const camera = new THREE.PerspectiveCamera(23, 1, .1, 100);
-  camera.position.set(0, 10.2, 16.8); camera.lookAt(0, .35, 0);
-  renderer.render(build(), camera);
-  return renderer.domElement.toDataURL('image/png');
+  camera.position.set(0, 10.2, 16.8); camera.lookAt(0, .4, 0);
+  const scene = build();
+  const shot = antialias => {
+    const r = new THREE.WebGLRenderer({ antialias, alpha: true, preserveDrawingBuffer: true });
+    r.setSize(size, size); r.setClearColor(0, 0); r.shadowMap.enabled = antialias; r.shadowMap.type = THREE.PCFShadowMap;
+    r.render(scene, camera); return r.domElement.toDataURL('image/png');
+  };
+  const color = shot(true);
+  scene.traverse(o => {
+    if (!o.isMesh) return;
+    if (!o.userData.id) { o.visible = false; return; }
+    const id = o.userData.id;
+    o.material = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Vector3((id % 16) * 16 + 8, Math.floor(id / 16) * 16 + 8, 255).divideScalar(255) } },
+      vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}' });
+  });
+  return [color, shot(false)];
 }
