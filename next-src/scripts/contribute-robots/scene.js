@@ -156,13 +156,13 @@ export function build() {
 
   const seatAt = 2.9, y = H / 2 * SCALE;
   const polar = (deg, r, h) => new THREE.Vector3(Math.sin(deg * Math.PI / 180) * r, h, -Math.cos(deg * Math.PI / 180) * r);
-  // [seat angle, turn, colour, face, hands on the table as [side, angle, radius]]
+  // [seat angle, turn, colour, face, hands on the table as [side, angle, radius]; the front two have none, as any arm would cross the face]
   const crew = [
-    [-111, -60, C.ochre, { look: [.07, -.05], mouth: 'smile' }, [[1, -92, 1.62]]],
+    [-111, -60, C.ochre, { look: [.07, -.05], mouth: 'smile' }, []],
     [-54, -36, C.sage, { look: [.06, -.05], mouth: 'flat', tilt: .06 }, [[1, -37, 1.66]]],
     [0, 0, C.clay, { look: [0, -.04], mouth: 'o' }, []],
     [54, 36, C.blue, { look: [-.07, -.05], mouth: 'smile', tilt: -.06 }, [[-1, 37, 1.66]]],
-    [111, 60, C.cream, { look: [-.07, -.05], mouth: 'flat' }, [[-1, 92, 1.62]]],
+    [111, 60, C.cream, { look: [-.07, -.05], mouth: 'flat' }, []],
   ];
   crew.forEach(([deg, turn, color, face, hands], i) => {
     const g = new THREE.Group(); g.position.copy(polar(deg, seatAt, y)); g.rotation.y = -turn * Math.PI / 180; g.scale.setScalar(SCALE);
